@@ -2680,7 +2680,7 @@
     const ultraHighDamp = (!wantOverboost && vKmhNow >= 300) ? (0.86 + Math.min(0.42, ((vKmhNow - 300) / 70) * 0.42)) : 1.0;
     const compAccelMult = (car.compound === 'SOFT' && wWet < 0.25) ? 1.12 : (car.compound === 'HARD' ? 0.95 : 1.0);
     const overboostMult = wantOverboost ? 1.42 : 1.0;
-    const accelForce = 27.6 * throttle * ersBoost * tractionMult * compAccelMult * highSpdFactor * ultraHighDamp * overboostMult * (car.isPlayer ? 1.0 : car.skill);
+    const accelForce = 24.6 * throttle * ersBoost * tractionMult * compAccelMult * highSpdFactor * ultraHighDamp * overboostMult * (car.isPlayer ? 1.0 : car.skill);
     const brakeForce = 50.0 * brake * brakeGripMult;
     const spA = getSplinePoint(state.spline, (car.trackT + 0.008) % 1), spB = getSplinePoint(state.spline, (car.trackT - 0.004 + 1) % 1);
     let trackBend = Math.abs(spA.angle - spB.angle); if (trackBend > Math.PI) trackBend = Math.PI * 2 - trackBend;
