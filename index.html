@@ -646,12 +646,12 @@
   };
 
   const AI_TEAMS = [
-    { code: 'VER', name: 'M. Verstappen', livery: 'RBR', color: '#132356', accentHex: 0xdc2626, skill: 1.018, corner: 1.06, line: -0.35, ersRate: 0.9 },
-    { code: 'NOR', name: 'L. Norris',     livery: 'MCL', color: '#e64a00', accentHex: 0x0ea5e9, skill: 0.992, corner: 1.02, line:  0.25, ersRate: 0.8 },
-    { code: 'LEC', name: 'C. Leclerc',    livery: 'FER', color: '#dc2626', accentHex: 0xfacc15, skill: 0.975, corner: 1.00, line: -0.15, ersRate: 0.7 },
-    { code: 'ANT', name: 'K. Antonelli',  livery: 'MER', color: '#b8c2cc', accentHex: 0x14b8a6, skill: 0.948, corner: 0.95, line:  0.45, ersRate: 0.5 },
-    { code: 'PIA', name: 'O. Piastri',    livery: 'MCL', color: '#e64a00', accentHex: 0x0ea5e9, skill: 0.928, corner: 0.92, line: -0.45, ersRate: 0.4 },
-    { code: 'HAM', name: 'L. Hamilton',   livery: 'FER', color: '#dc2626', accentHex: 0xfacc15, skill: 0.905, corner: 0.89, line:  0.15, ersRate: 0.3 }
+    { code: 'VER', name: 'M. Verstappen', livery: 'RBR', color: '#132356', accentHex: 0xdc2626, skill: 0.998, corner: 1.02, line: -0.35, ersRate: 0.8 },
+    { code: 'NOR', name: 'L. Norris',     livery: 'MCL', color: '#e64a00', accentHex: 0x0ea5e9, skill: 0.995, corner: 1.02, line:  0.25, ersRate: 0.8 },
+    { code: 'LEC', name: 'C. Leclerc',    livery: 'FER', color: '#dc2626', accentHex: 0xfacc15, skill: 0.988, corner: 1.01, line: -0.15, ersRate: 0.75 },
+    { code: 'ANT', name: 'K. Antonelli',  livery: 'MER', color: '#b8c2cc', accentHex: 0x14b8a6, skill: 0.980, corner: 0.99, line:  0.45, ersRate: 0.65 },
+    { code: 'PIA', name: 'O. Piastri',    livery: 'MCL', color: '#e64a00', accentHex: 0x0ea5e9, skill: 0.974, corner: 0.98, line: -0.45, ersRate: 0.6 },
+    { code: 'HAM', name: 'L. Hamilton',   livery: 'FER', color: '#dc2626', accentHex: 0xfacc15, skill: 0.966, corner: 0.97, line:  0.15, ersRate: 0.55 }
   ];
 
   const CAMERA_MODES = [
@@ -2523,42 +2523,73 @@
       car.vx = 0; car.vy = 0; car.speed = 0;
       sound.beep(880, 0.08, 0.2);
     }
+    if (!car.isPlayer && car.boxRequested && !car.inPit && !car.pitServicedThisPass && car.totalProgress > 0.6 && inTRange(near.t, 0.935, 0.955)) {
+      car.inPit = true; car.pitPhase = 'ai_entry'; car.pitTimer = 2.2; car.boxRequested = false;
+      showBanner(`🔧 ${car.code} ピットイン (${TIRE_COMPOUNDS[car.nextCompound].name})`, 'text-amber-300 border-amber-400/40');
+    }
     if (car.inPit) {
       const pSide = (state.circuit.id === 'suzuka') ? 1 : -1;
       const pitLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 7.2);
-      car.speed = 0; car.vx = 0; car.vy = 0;
-      const boxP = getSplinePoint(state.spline, 0.968);
-      car.x = boxP.x + boxP.nx * pitLaneOffset; car.y = boxP.y + boxP.ny * pitLaneOffset;
-      car.angle = boxP.angle; car.elev = boxP.elev; car.smoothElev = boxP.elev;
-      if (car.pitPenaltyRemaining > 0) {
-        car.pitPenaltyRemaining = Math.max(0, car.pitPenaltyRemaining - dt);
-        if (car.isPlayer) {
-          document.getElementById('pitStopOverlay').classList.remove('hidden');
-          document.getElementById('pitProgressBar').style.width = `${Math.min(100, ((car.penaltySec - car.pitPenaltyRemaining) / Math.max(0.1, car.penaltySec)) * 100)}%`;
-          document.getElementById('pitTimerText').textContent = `⏱ ペナルティ消化中 ${car.pitPenaltyRemaining.toFixed(1)}s (作業待機)`;
-        }
-        if (car.pitPenaltyRemaining <= 0) {
-          car.penaltySec = 0; car.penaltyServeMode = 'post';
-          const phw = document.getElementById('penaltyHudWrap'); if (phw) phw.classList.add('hidden');
+      if (car.pitPhase === 'ai_entry') {
+        car.speed = 22.0;
+        const advanceT = near.t + (22.0 * dt) / (state.spline.totalLen || 5800);
+        const targetP = getSplinePoint(state.spline, advanceT);
+        const blendIn = near.t < 0.948 ? Math.max(0.25, (near.t - 0.934) / (0.948 - 0.934)) : 1.0;
+        car.x += (targetP.x + targetP.nx * pitLaneOffset * blendIn - car.x) * Math.min(1, 8 * dt);
+        car.y += (targetP.y + targetP.ny * pitLaneOffset * blendIn - car.y) * Math.min(1, 8 * dt);
+        car.angle = targetP.angle; car.elev = targetP.elev; car.smoothElev = targetP.elev;
+        if (near.t >= 0.9672 && near.t <= 0.974) { car.pitPhase = 'service'; car.speed = 0; }
+      } else if (car.pitPhase === 'ai_exit') {
+        car.speed = 22.0;
+        const advanceT = near.t + (22.0 * dt) / (state.spline.totalLen || 5800);
+        const blendOut = Math.max(0, Math.min(1, (0.996 - near.t) / (0.996 - 0.986)));
+        const targetP = getSplinePoint(state.spline, advanceT);
+        car.x += (targetP.x + targetP.nx * pitLaneOffset * blendOut - car.x) * Math.min(1, 8 * dt);
+        car.y += (targetP.y + targetP.ny * pitLaneOffset * blendOut - car.y) * Math.min(1, 8 * dt);
+        car.angle = targetP.angle; car.elev = targetP.elev; car.smoothElev = targetP.elev;
+        if (near.t >= 0.994 || near.t < 0.05) {
+          car.inPit = false; car.pitServicedThisPass = true;
+          car.vx = Math.cos(car.angle) * 22; car.vy = Math.sin(car.angle) * 22;
         }
       } else {
-        car.pitTimer -= dt;
-        if (car.isPlayer) {
-          document.getElementById('pitStopOverlay').classList.remove('hidden');
-          document.getElementById('pitProgressBar').style.width = `${Math.min(100, ((2.2 - car.pitTimer) / 2.2) * 100)}%`;
-          document.getElementById('pitTimerText').textContent = `${Math.max(0, car.pitTimer).toFixed(1)}s — ${TIRE_COMPOUNDS[car.nextCompound].name}へ交換中`;
+        car.speed = 0; car.vx = 0; car.vy = 0;
+        const boxP = getSplinePoint(state.spline, 0.968);
+        car.x = boxP.x + boxP.nx * pitLaneOffset; car.y = boxP.y + boxP.ny * pitLaneOffset;
+        car.angle = boxP.angle; car.elev = boxP.elev; car.smoothElev = boxP.elev;
+        if (car.pitPenaltyRemaining > 0) {
+          car.pitPenaltyRemaining = Math.max(0, car.pitPenaltyRemaining - dt);
+          if (car.isPlayer) {
+            document.getElementById('pitStopOverlay').classList.remove('hidden');
+            document.getElementById('pitProgressBar').style.width = `${Math.min(100, ((car.penaltySec - car.pitPenaltyRemaining) / Math.max(0.1, car.penaltySec)) * 100)}%`;
+            document.getElementById('pitTimerText').textContent = `⏱ ペナルティ消化中 ${car.pitPenaltyRemaining.toFixed(1)}s (作業待機)`;
+          }
+          if (car.pitPenaltyRemaining <= 0) {
+            car.penaltySec = 0; car.penaltyServeMode = 'post';
+            const phw = document.getElementById('penaltyHudWrap'); if (phw) phw.classList.add('hidden');
+          }
+        } else {
+          car.pitTimer -= dt;
+          if (car.isPlayer) {
+            document.getElementById('pitStopOverlay').classList.remove('hidden');
+            document.getElementById('pitProgressBar').style.width = `${Math.min(100, ((2.2 - car.pitTimer) / 2.2) * 100)}%`;
+            document.getElementById('pitTimerText').textContent = `${Math.max(0, car.pitTimer).toFixed(1)}s — ${TIRE_COMPOUNDS[car.nextCompound].name}へ交換中`;
+          }
         }
-      }
-      if (car.pitPenaltyRemaining <= 0 && car.pitTimer <= 0) {
-        car.compound = car.nextCompound; car.tireWear = [100, 100, 100, 100]; car.tireTemp = [85, 85, 85, 85];
-        car.punctured = false; car.puncturedWheels = [false, false, false, false];
-        car.meshData.wheels.forEach(w => w.stripeMat.color.setHex(TIRE_COMPOUNDS[car.compound].hex));
-        if (car.meshData.sidewallMat && car.meshData.getSidewallTex) { car.meshData.sidewallMat.map = car.meshData.getSidewallTex(car.compound); car.meshData.sidewallMat.needsUpdate = true; }
-        car.meshData.group.traverse(o => { if (o.userData && o.userData.isCompRing && o.material) o.material.color.setHex(TIRE_COMPOUNDS[car.compound].hex); });
-        document.getElementById('pitStopOverlay').classList.add('hidden');
-        document.getElementById('pitPrompt').classList.add('hidden');
-        car.inPit = false; car.pitServicedThisPass = true;
-        sound.beep(1040, 0.14, 0.25); showBanner(`BOX COMPLETE — 手動でピットアウト (80 KM/H)`, 'text-emerald-300 border-emerald-400/50');
+        if (car.pitPenaltyRemaining <= 0 && car.pitTimer <= 0) {
+          car.compound = car.nextCompound; car.tireWear = [100, 100, 100, 100]; car.tireTemp = [85, 85, 85, 85];
+          car.punctured = false; car.puncturedWheels = [false, false, false, false];
+          car.meshData.wheels.forEach(w => w.stripeMat.color.setHex(TIRE_COMPOUNDS[car.compound].hex));
+          if (car.meshData.sidewallMat && car.meshData.getSidewallTex) { car.meshData.sidewallMat.map = car.meshData.getSidewallTex(car.compound); car.meshData.sidewallMat.needsUpdate = true; }
+          car.meshData.group.traverse(o => { if (o.userData && o.userData.isCompRing && o.material) o.material.color.setHex(TIRE_COMPOUNDS[car.compound].hex); });
+          if (car.isPlayer) {
+            document.getElementById('pitStopOverlay').classList.add('hidden');
+            document.getElementById('pitPrompt').classList.add('hidden');
+            car.inPit = false; car.pitServicedThisPass = true;
+            sound.beep(1040, 0.14, 0.25); showBanner(`BOX COMPLETE — 手動でピットアウト (80 KM/H)`, 'text-emerald-300 border-emerald-400/50');
+          } else {
+            car.pitPhase = 'ai_exit';
+          }
+        }
       }
       if (car.meshData) {
         const ptilt = computeTrackTilt(near.t, car.angle);
@@ -2694,7 +2725,7 @@
     const wantOverboost = !!(car.isPlayer && touch.gasOverboost);
     const vKmhNow = Math.max(0, vFwd * 3.6);
     const highSpdFactor = vKmhNow > 200 ? Math.max(0.56, 1.0 - ((Math.min(vKmhNow, 300) - 200) / 100) * 0.44) : 1.0;
-    const ultraHighDamp = (!wantOverboost && vKmhNow >= 300) ? (0.86 + Math.min(0.42, ((vKmhNow - 300) / 70) * 0.42)) : 1.0;
+    const ultraHighDamp = (!wantOverboost && vKmhNow >= 280) ? (0.94 + Math.min(0.48, ((vKmhNow - 280) / 90) * 0.48)) : 1.0;
     const compAccelMult = (car.compound === 'SOFT' && wWet < 0.25) ? 1.12 : (car.compound === 'HARD' ? 0.95 : 1.0);
     const overboostMult = wantOverboost ? 1.42 : 1.0;
     const accelForce = 22.6 * throttle * ersBoost * tractionMult * compAccelMult * highSpdFactor * ultraHighDamp * overboostMult * (car.isPlayer ? 1.0 : car.skill);
@@ -2923,6 +2954,22 @@
   }
 
   function updateAI(car, dt) {
+    if (!car.inPit && !car.boxRequested && !car.pitServicedThisPass && config.mode === 'race' && car.lap < state.circuit.laps && car.totalProgress > 0.7) {
+      const minWear = Math.min(...car.tireWear);
+      const isWetNow = state.trackWetness > 0.28 || (state.rainIntensity || 0) > 0.35;
+      const isDryNow = state.trackWetness < 0.12 && (state.rainIntensity || 0) < 0.10;
+      const onSlick = (car.compound === 'SOFT' || car.compound === 'MEDIUM' || car.compound === 'HARD');
+      if (isWetNow && onSlick) {
+        car.nextCompound = (state.rainIntensity > 0.72) ? 'WET' : 'INTER';
+        car.boxRequested = true;
+      } else if (isDryNow && !onSlick) {
+        car.nextCompound = (state.circuit.laps - car.lap <= 2) ? 'SOFT' : 'MEDIUM';
+        car.boxRequested = true;
+      } else if (minWear < 42) {
+        car.nextCompound = (state.circuit.laps - car.lap <= 2) ? 'SOFT' : (state.circuit.laps - car.lap <= 4 ? 'MEDIUM' : 'HARD');
+        car.boxRequested = true;
+      }
+    }
     const mergeT = Math.min(1, Math.max(0, (state.raceTime - 1.0) / 3.2));
     car.aiTargetOffset = (car.baseAiOffset || 0) * (1 - mergeT) + (car.lineBias || 0) * mergeT;
     const lookAhead = 0.0055 + (car.speed / 92) * 0.0065;
