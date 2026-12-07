@@ -100,7 +100,7 @@
   </div>
 
   <!-- Top-Center: Lap Counter, Lap Timer, Sectors & Weather -->
-  <div id="lapHud" class="fixed top-3 left-[58%] sm:left-[55%] -translate-x-1/2 z-20 glass rounded-xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 shadow-xl flex items-center gap-2 sm:gap-3.5 pointer-events-none">
+  <div id="lapHud" class="fixed top-3 left-[192px] sm:left-[56%] sm:-translate-x-1/2 z-20 glass rounded-xl px-2 sm:px-3.5 py-1.5 sm:py-2 shadow-xl flex items-center gap-1.5 sm:gap-3.5 pointer-events-none">
     <div class="text-center">
       <div class="text-[9px] uppercase tracking-widest text-red-400 font-bold">LAP</div>
       <div class="mono text-base sm:text-xl font-black text-white leading-tight" id="hudLapDisp">1/5</div>
@@ -179,7 +179,7 @@
   </div>
 
   <!-- Pit Stop Progress & Compound Selector -->
-  <div id="pitStopOverlay" class="hidden fixed top-28 left-1/2 -translate-x-1/2 z-30 glass rounded-xl px-5 py-3 border border-amber-400/60 shadow-2xl w-64 text-center">
+  <div id="pitStopOverlay" class="hidden fixed top-24 left-[58%] sm:left-1/2 -translate-x-1/2 z-30 glass rounded-xl px-4 py-2.5 border border-amber-400/60 shadow-2xl w-56 sm:w-64 text-center">
     <div class="text-[11px] font-black uppercase tracking-widest text-amber-400 mb-1.5">PIT STOP IN PROGRESS</div>
     <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-white/10 mb-1">
       <div id="pitProgressBar" class="h-full bg-amber-400 transition-all duration-75" style="width:0%"></div>
@@ -1705,7 +1705,7 @@
         puffs.push({ mesh: puff, bx, by, bz, sx, sy, sz, ph: Math.random() * Math.PI * 2, spd: 0.06 + Math.random() * 0.08 });
         cluster.add(puff);
       }
-      window._cloudList.push({ cluster, cx, cz, vx: (Math.random() - 0.35) * 6.5, vz: (Math.random() - 0.5) * 4.5, puffs });
+      cluster.userData.cloudType = 'cumulus'; window._cloudList.push({ cluster, cx, cz, vx: (Math.random() - 0.35) * 6.5, vz: (Math.random() - 0.5) * 4.5, puffs, cloudType: 'cumulus' });
       cloudGroup.add(cluster);
     }
 
@@ -1721,7 +1721,27 @@
       const cluster = new THREE.Group();
       cluster.position.set(cx + Math.cos(ang) * dist, (isCirrus ? 255 : 205) + Math.random() * 85, cz + Math.sin(ang) * dist);
       cluster.add(sheet);
-      window._cloudList.push({ cluster, cx, cz, vx: 3.5 + Math.random() * 4.5, vz: (Math.random() - 0.5) * 2.5, puffs: [] });
+      cluster.userData.cloudType = isCirrus ? 'thin' : 'veil';
+      window._cloudList.push({ cluster, cx, cz, vx: 3.5 + Math.random() * 4.5, vz: (Math.random() - 0.5) * 2.5, puffs: [], cloudType: isCirrus ? 'thin' : 'veil' });
+      cloudGroup.add(cluster);
+    }
+
+    // 3. Extra Storm / Overcast Cloud Layer (shown on CLOUDY, RAIN, HEAVY RAIN, or MANY_CLOUDS)
+    for (let i = 0; i < 42; i++) {
+      const cluster = new THREE.Group(), ang = (i / 42) * Math.PI * 2 + Math.random() * 0.12, dist = 280 + Math.random() * 1450;
+      cluster.position.set(cx + Math.cos(ang) * dist, 130 + Math.random() * 75, cz + Math.sin(ang) * dist);
+      cluster.rotation.y = Math.random() * Math.PI;
+      const puffs = [];
+      for (let p = 0; p < 3; p++) {
+        const puff = new THREE.Mesh(puffGeo, cloudMat);
+        const bx = (p - 1) * 28, by = Math.random() * 8, bz = (Math.random() - 0.5) * 20;
+        const sx = 1.4 + Math.random() * 0.9, sy = 0.40 + Math.random() * 0.22, sz = 1.1 + Math.random() * 0.6;
+        puff.position.set(bx, by, bz); puff.scale.set(sx, sy, sz);
+        puffs.push({ mesh: puff, bx, by, bz, sx, sy, sz, ph: Math.random() * Math.PI * 2, spd: 0.05 + Math.random() * 0.06 });
+        cluster.add(puff);
+      }
+      cluster.userData.cloudType = 'extra';
+      window._cloudList.push({ cluster, cx, cz, vx: (Math.random() - 0.3) * 5.0, vz: (Math.random() - 0.5) * 3.5, puffs, cloudType: 'extra' });
       cloudGroup.add(cluster);
     }
     trackGroup.add(cloudGroup);
@@ -2143,16 +2163,10 @@
         modelRoot.add(cyl);
       };
       [-1, 1].forEach(s => {
-        addArm([s * 0.16, 0.40, 1.90], [s * 0.80, 0.38, 1.75], 0.016);
-        addArm([s * 0.17, 0.39, 1.54], [s * 0.80, 0.38, 1.75], 0.016);
-        addArm([s * 0.15, 0.25, 1.90], [s * 0.80, 0.30, 1.75], 0.017);
-        addArm([s * 0.16, 0.24, 1.52], [s * 0.80, 0.30, 1.75], 0.017);
-        addArm([s * 0.14, 0.46, 1.62], [s * 0.79, 0.34, 1.75], 0.015);
-        addArm([s * 0.12, 0.40, -1.50], [s * 0.76, 0.38, -1.65], 0.016);
-        addArm([s * 0.12, 0.39, -1.82], [s * 0.76, 0.38, -1.65], 0.016);
-        addArm([s * 0.11, 0.24, -1.50], [s * 0.76, 0.30, -1.65], 0.017);
-        addArm([s * 0.11, 0.24, -1.82], [s * 0.76, 0.30, -1.65], 0.017);
-        addArm([s * 0.10, 0.35, -1.65], [s * 0.76, 0.355, -1.65], 0.018);
+        addArm([s * 0.16, 0.39, 1.88], [s * 0.80, 0.37, 1.75], 0.016);
+        addArm([s * 0.16, 0.25, 1.56], [s * 0.80, 0.31, 1.75], 0.016);
+        addArm([s * 0.12, 0.39, -1.52], [s * 0.76, 0.37, -1.65], 0.016);
+        addArm([s * 0.11, 0.25, -1.80], [s * 0.76, 0.31, -1.65], 0.016);
       });
 
       group.add(modelRoot);
@@ -2295,6 +2309,7 @@
   }
 
   async function startSession() {
+    Object.keys(keys).forEach(k => keys[k] = false); touch.left = false; touch.right = false; touch.steerAnalog = 0; touch.gas = false; touch.gasErs = false; touch.gasOverboost = false; touch.brake = false; touch.drs = false; touch.ovt = false;
     try { await Promise.all([loadEmbeddedMcLarenModel(), loadEmbeddedSafetyCar()]); } catch (e) {}
     state.flag = 'GREEN'; state.flagTimer = 0; state.scActive = false; state.scTimer = 0; state.scCar = null; state.spectating = false;
     document.getElementById('spectateBar').classList.add('hidden');
@@ -2331,6 +2346,8 @@
     state.rainIntensity = state.weatherPhase === 'HEAVY RAIN' ? 1.0 : (state.weatherPhase === 'RAIN' ? 0.55 : 0.0);
     state.trackWetness = state.weatherPhase === 'HEAVY RAIN' ? 0.85 : (state.weatherPhase === 'RAIN' ? 0.45 : 0.0);
     state.weatherTimer = 110;
+    const dryStyles = ['CLEAR', 'THIN_ONLY', 'PARTLY_CLOUDY', 'MANY_CLOUDS'];
+    state.drySkyStyle = dryStyles[Math.floor(Math.random() * dryStyles.length)];
 
     const cars = [];
     if (config.mode === 'race') {
@@ -2356,8 +2373,8 @@
             name: isHostCar ? 'Host Player' : ai.name,
             isPlayer: false,
             livery: ai.livery, color: ai.color, accentHex: ai.accentHex,
-            skill: ai.skill * (config.difficulty === 'EASY' ? 0.85 : (config.difficulty === 'PRO' ? 1.04 : (config.difficulty === 'LEGEND' ? 1.11 : 0.97))),
-            cornerSkill: ai.corner * (config.difficulty === 'EASY' ? 0.85 : (config.difficulty === 'PRO' ? 1.04 : (config.difficulty === 'LEGEND' ? 1.11 : 0.97))),
+            skill: ai.skill * (config.difficulty === 'EASY' ? 0.93 : (config.difficulty === 'PRO' ? 1.11 : (config.difficulty === 'LEGEND' ? 1.18 : 1.04))),
+            cornerSkill: ai.corner * (config.difficulty === 'EASY' ? 0.93 : (config.difficulty === 'PRO' ? 1.11 : (config.difficulty === 'LEGEND' ? 1.18 : 1.04))),
             lineBias: ai.line, ersAggro: ai.ersRate,
             compound: state.weatherPhase === 'HEAVY RAIN' ? 'WET' : (state.weatherPhase === 'RAIN' ? 'INTER' : (i % 3 === 0 ? 'SOFT' : (i % 3 === 1 ? 'MEDIUM' : 'HARD'))),
             startT, gridSide
@@ -2690,7 +2707,7 @@
 
     vFwd += (accelForce - brakeForce - dragCoeff * vFwd * Math.abs(vFwd) - rollingDrag * vFwd) * dt;
     const pSideLimit = (state.circuit.id === 'suzuka') ? 1 : -1;
-    const inManualPitLane = inTRange(near.t, 0.948, 0.987) && (near.lateral * pSideLimit > halfW + 2.2);
+    const inManualPitLane = !car.crashed && inTRange(near.t, 0.948, 0.987) && (near.lateral * pSideLimit > halfW + 2.6) && (near.lateral * pSideLimit < halfW + 13.0);
     if (inManualPitLane && vFwd > 22.22) vFwd = 22.22;
     // Yellow Flag (180 km/h) & Safety Car (120 km/h) speed limiter + strict No-Overtaking
     if (state.scActive || state.flag === 'YELLOW') {
@@ -2827,7 +2844,7 @@
       car.tireTemp[i] = Math.max(25, Math.min(140, car.tireTemp[i] + heatGen - cool));
       const wearDelta = (0.065 + latLoad * 0.28 + brakeLoad * 0.16) * comp.wearRate * (car.tireTemp[i] > comp.optMax ? 2.0 : 1.0) * dt;
       car.tireWear[i] = Math.max(0, car.tireWear[i] - wearDelta);
-      if (car.tireWear[i] <= 0.5) {
+      if (car.isPlayer && car.tireWear[i] <= 0.5) {
         car.puncturedWheels[i] = true;
         if (!car.punctured) {
           car.punctured = true; car.punctureSide = (i === 0 || i === 2) ? -1 : 1;
@@ -2924,7 +2941,7 @@
     const aiGripFactor = Math.max(0.65, Math.min(1.16, aiComp.grip * aiWetMult));
     const rhythm = 1.0 + 0.025 * Math.sin(state.raceTime * 0.18 + (car.paceSeed || 0));
     const cMult = (car.cornerSkill || 1.0) * rhythm * (0.55 + 0.45 * aiGripFactor);
-    let baseTarget = cornerAngle > 0.45 ? 37 * cMult : (cornerAngle > 0.22 ? 64 * cMult : 96 * (0.95 + (car.skill - 0.9) * 0.5) * rhythm);
+    let baseTarget = cornerAngle > 0.45 ? 41 * cMult : (cornerAngle > 0.22 ? 69 * cMult : 99 * (0.97 + (car.skill - 0.9) * 0.55) * rhythm);
     if (state.scActive) baseTarget = Math.min(baseTarget, ((state.scCar && state.scCar.speed) ? state.scCar.speed : 34.0) + 8.0); else if (state.flag === 'YELLOW') baseTarget = Math.min(baseTarget, 58.0);
     const speedErr = baseTarget - car.speed;
     const useErs = car.ersBattery > (45 - (car.ersAggro || 0.5) * 25) && cornerAngle < 0.1 && car.speed > 60;
@@ -3013,6 +3030,7 @@
     state.crashReason = reason;
     if (p.meshData) { p.meshData.group.rotation.x += 0.18; p.meshData.group.rotation.z -= 0.12; }
     attachCarFire(p);
+    Object.keys(keys).forEach(k => keys[k] = false); touch.left = false; touch.right = false; touch.steerAnalog = 0; touch.gas = false; touch.gasErs = false; touch.gasOverboost = false; touch.brake = false; touch.drs = false; touch.ovt = false;
     sound.vibrateImpact(1.4); sound.playPuncture(); sound.silenceEngine(); sound.startFireSound();
     spawnSafetyCar();
     state.phase = 'crash_cam';
@@ -3375,14 +3393,25 @@
       }
     }
     if (!state.scActive) {
+      if (state.yellowCooldown > 0) state.yellowCooldown = Math.max(0, state.yellowCooldown - dt);
       if (state.flagTimer > 0) {
         state.flagTimer -= dt;
         if (state.flagTimer <= 0 && state.flag === 'YELLOW') {
           state.flag = 'GREEN';
+          state.yellowCooldown = 14.0;
         }
       }
-      const hasIncident = state.cars.some(c => !c.crashed && ((c.offTrack && c.speed < 14 && state.raceTime > 5) || c.punctured));
-      if (hasIncident && state.flag === 'GREEN') {
+      for (const c of state.cars) {
+        if (!c.isPlayer && !c.crashed && c.offTrack && c.speed < 10 && state.raceTime > 6) {
+          c.stuckTimer = (c.stuckTimer || 0) + dt;
+          if (c.stuckTimer > 2.5) {
+            const rp = getSplinePoint(state.spline, c.trackT);
+            c.x = rp.x; c.y = rp.y; c.angle = rp.angle; c.vx = rp.tx * 22; c.vy = rp.ty * 22; c.stuckTimer = 0;
+          }
+        } else { c.stuckTimer = 0; }
+      }
+      const hasIncident = state.cars.some(c => !c.crashed && ((c.offTrack && c.speed < 12 && state.raceTime > 6) || c.punctured));
+      if (hasIncident && state.flag === 'GREEN' && !(state.yellowCooldown > 0)) {
         state.flag = 'YELLOW'; state.flagTimer = 5.5;
         state.yellowOrder = [...state.cars].filter(c => !c.crashed).sort((a, b) => b.totalProgress - a.totalProgress).map(c => c.id);
         showBanner('🟡 YELLOW FLAG — CAUTION IN SECTOR', 'text-yellow-300 border-yellow-400/60');
@@ -3750,8 +3779,21 @@
         if (window._roadMat) { window._roadMat.roughness = 0.78 - state.trackWetness * 0.60; window._roadMat.envMapIntensity = 0.25 + state.trackWetness * 1.9; }
         if (window._cloudGroup && window._cloudMat) {
           const ct = performance.now() * 0.001;
+          const wpNow = state.weatherPhase || 'DRY';
+          const isHeavySky = (wpNow === 'CLOUDY' || wpNow === 'RAIN' || wpNow === 'HEAVY RAIN' || wpNow === 'DRYING');
+          const dStyle = state.drySkyStyle || 'PARTLY_CLOUDY';
           if (window._cloudList) {
             for (const cl of window._cloudList) {
+              const ctType = cl.cloudType || 'cumulus';
+              if (isHeavySky) {
+                cl.cluster.visible = true;
+              } else {
+                if (dStyle === 'CLEAR') cl.cluster.visible = false;
+                else if (dStyle === 'THIN_ONLY') cl.cluster.visible = (ctType === 'thin');
+                else if (dStyle === 'PARTLY_CLOUDY') cl.cluster.visible = (ctType !== 'extra');
+                else cl.cluster.visible = true;
+              }
+              if (!cl.cluster.visible) continue;
               cl.cluster.position.x += cl.vx * dt;
               cl.cluster.position.z += cl.vz * dt;
               if (Math.hypot(cl.cluster.position.x - cl.cx, cl.cluster.position.z - cl.cz) > 2100) {
