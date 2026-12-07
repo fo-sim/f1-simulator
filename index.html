@@ -136,7 +136,7 @@
       <div class="h-7 w-px bg-white/10"></div>
       <div class="text-center">
         <div class="text-[9px] uppercase tracking-widest text-rose-300 font-bold">Penalty</div>
-        <div class="mono text-[11px] font-black px-1.5 py-0.5 rounded bg-rose-600/40 text-rose-200 border border-rose-400" id="penaltyBadge">⏱ +3s</div>
+        <div class="mono text-[11px] font-black px-1.5 py-0.5 rounded bg-rose-600/40 text-rose-200 border border-rose-400" id="penaltyBadge">⏱ +5s</div>
       </div>
     </div>
   </div>
@@ -144,7 +144,7 @@
   <!-- 10-Second Penalty Serve Choice Toast -->
   <div id="penaltyChoiceBox" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-40 glass rounded-2xl px-4 py-3 border border-rose-500/70 shadow-2xl w-80 sm:w-96 text-center">
     <div class="flex items-center justify-between mb-1.5">
-      <span class="text-[11px] font-black uppercase tracking-wider text-rose-400">⚠ +3秒 タイムペナルティ (コース外走行)</span>
+      <span class="text-[11px] font-black uppercase tracking-wider text-rose-400">⚠ +5秒 タイムペナルティ (コース外走行)</span>
       <span class="mono text-xs font-black text-amber-300" id="penaltyTimerDisp">10s</span>
     </div>
     <div class="text-[11px] text-slate-300 mb-2.5" id="penaltyTotalDesc">消化方法を選択してください（未選択はレース後に加算）</div>
@@ -2680,7 +2680,7 @@
     const ultraHighDamp = (!wantOverboost && vKmhNow >= 300) ? (0.86 + Math.min(0.42, ((vKmhNow - 300) / 70) * 0.42)) : 1.0;
     const compAccelMult = (car.compound === 'SOFT' && wWet < 0.25) ? 1.12 : (car.compound === 'HARD' ? 0.95 : 1.0);
     const overboostMult = wantOverboost ? 1.42 : 1.0;
-    const accelForce = 24.6 * throttle * ersBoost * tractionMult * compAccelMult * highSpdFactor * ultraHighDamp * overboostMult * (car.isPlayer ? 1.0 : car.skill);
+    const accelForce = 22.6 * throttle * ersBoost * tractionMult * compAccelMult * highSpdFactor * ultraHighDamp * overboostMult * (car.isPlayer ? 1.0 : car.skill);
     const brakeForce = 50.0 * brake * brakeGripMult;
     const spA = getSplinePoint(state.spline, (car.trackT + 0.008) % 1), spB = getSplinePoint(state.spline, (car.trackT - 0.004 + 1) % 1);
     let trackBend = Math.abs(spA.angle - spB.angle); if (trackBend > Math.PI) trackBend = Math.PI * 2 - trackBend;
@@ -3427,7 +3427,7 @@
 
   function issueTrackPenalty(car) {
     car.offTrackCooldown = 4.5;
-    car.penaltySec = (car.penaltySec || 0) + 3;
+    car.penaltySec = (car.penaltySec || 0) + 5;
     car.penaltyChoiceTimer = 10.0;
     const phw = document.getElementById('penaltyHudWrap');
     const pb = document.getElementById('penaltyBadge');
@@ -3439,7 +3439,7 @@
       box.classList.remove('hidden');
     }
     sound.beep(320, 0.18, 0.3);
-    showBanner(`⚠ +3秒タイムペナルティ (合計 +${car.penaltySec}s)`, 'text-rose-300 border-rose-500 animate-pulse-fast');
+    showBanner(`⚠ +5秒タイムペナルティ (合計 +${car.penaltySec}s)`, 'text-rose-300 border-rose-500 animate-pulse-fast');
   }
 
   document.getElementById('penServePostBtn').addEventListener('click', () => {
