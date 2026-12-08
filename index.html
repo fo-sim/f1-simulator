@@ -2287,7 +2287,7 @@
       gear: 1, rpmRatio: 0.2, onKerb: false, offTrack: false,
       suspHeave: 0, suspVel: 0, suspRoll: 0, suspPitch: 0, impactTimer: 0,
       punctured: false, puncturedWheels: [false, false, false, false], punctureSide: 0,
-      wrongWay: false, wrongWayTimer: 0, penaltySec: 0, penaltyServeMode: 'post', penaltyChoiceTimer: 0, pitPenaltyRemaining: 0, offTrackActive: false, offTrackCooldown: 0, giveBackTimer: 0, offTrackRankBefore: 99, boxRequested: false, inPit: false, pitTimer: 0, nextCompound: opts.compound || 'MEDIUM',
+      wrongWay: false, wrongWayTimer: 0, penaltySec: 0, penaltyServeMode: 'post', penaltyChoiceTimer: 0, pitPenaltyRemaining: 0, offTrackActive: false, offTrackCooldown: 0, giveBackTimer: 0, offTrackRankBefore: 99, scOvertakeCooldown: 0, wasBehindSc: false, boxRequested: false, inPit: false, pitTimer: 0, nextCompound: opts.compound || 'MEDIUM',
       finished: false, finishTime: 0, baseAiOffset: opts.gridSide * 2.2, aiTargetOffset: opts.gridSide * 2.2, meshData: null
     };
     car.meshData = create3DF1Car(car);
@@ -2609,6 +2609,7 @@
     const inPitLaneAreaTL = inTRange(near.t, 0.934, 0.997) && (near.lateral * pSideTL > halfW);
     const all4Off = absLat > halfW + 2.25 && !inPitLaneAreaTL;
     if (car.offTrackCooldown > 0) car.offTrackCooldown = Math.max(0, car.offTrackCooldown - dt);
+    if (car.scOvertakeCooldown > 0) car.scOvertakeCooldown = Math.max(0, car.scOvertakeCooldown - dt);
     const spTLPrev = getSplinePoint(state.spline, (near.t - 0.008 + 1) % 1);
     const spTLNext = getSplinePoint(state.spline, (near.t + 0.008) % 1);
     let dAngTL = spTLNext.angle - spTLPrev.angle;
@@ -2724,16 +2725,16 @@
     const brakeGripMult = Math.min(1.22, 0.46 + 0.56 * gripNorm);
     const wantOverboost = !!(car.isPlayer && touch.gasOverboost);
     const vKmhNow = Math.max(0, vFwd * 3.6);
-    const highSpdFactor = vKmhNow > 200 ? Math.max(0.56, 1.0 - ((Math.min(vKmhNow, 300) - 200) / 100) * 0.44) : 1.0;
+    const highSpdFactor = (!wantOverboost && vKmhNow > 200) ? Math.max(0.56, 1.0 - ((Math.min(vKmhNow, 300) - 200) / 100) * 0.44) : 1.0;
     const ultraHighDamp = (!wantOverboost && vKmhNow >= 280) ? (0.84 + Math.min(0.32, ((vKmhNow - 280) / 90) * 0.32)) : 1.0;
     const compAccelMult = (car.compound === 'SOFT' && wWet < 0.25) ? 1.12 : (car.compound === 'HARD' ? 0.95 : 1.0);
-    const overboostMult = wantOverboost ? 1.42 : 1.0;
+    const overboostMult = wantOverboost ? 2.25 : 1.0;
     const accelForce = 22.6 * throttle * ersBoost * tractionMult * compAccelMult * highSpdFactor * ultraHighDamp * overboostMult * (car.isPlayer ? 1.0 : car.skill);
     const brakeForce = 50.0 * brake * brakeGripMult;
     const spA = getSplinePoint(state.spline, (car.trackT + 0.008) % 1), spB = getSplinePoint(state.spline, (car.trackT - 0.004 + 1) % 1);
     let trackBend = Math.abs(spA.angle - spB.angle); if (trackBend > Math.PI) trackBend = Math.PI * 2 - trackBend;
     car.activeAero = (vKmhNow >= 200 && brake < 0.05 && trackBend < 0.22) || car.drsActive;
-    const dragCoeff = (car.drsActive ? 0.00105 : (car.activeAero ? 0.00126 : 0.00156)) * (inSlipstream ? 0.88 : 1.0) * (car.offTrack ? 1.25 : 1.0) * (wantOverboost ? 0.72 : 1.0);
+    const dragCoeff = (car.drsActive ? 0.00105 : (car.activeAero ? 0.00126 : 0.00156)) * (inSlipstream ? 0.88 : 1.0) * (car.offTrack ? 1.25 : 1.0) * (wantOverboost ? 0.55 : 1.0);
     const rollingDrag = car.offTrack ? 0.38 : 0.055;
 
     vFwd += (accelForce - brakeForce - dragCoeff * vFwd * Math.abs(vFwd) - rollingDrag * vFwd) * dt;
@@ -2767,11 +2768,40 @@
           }
         }
       }
+      // Penalty for overtaking another active car while Safety Car is deployed
+      if (state.scActive && car.isPlayer && state.phase === 'racing' && !car.inPit && !car.crashed && state.yellowOrder && state.yellowOrder.length) {
+        const myOrd = state.yellowOrder.indexOf(car.id);
+        if (myOrd > 0) {
+          for (let oi = myOrd - 1; oi >= 0; oi--) {
+            const cand = state.cars.find(c => c.id === state.yellowOrder[oi]);
+            if (!cand || cand.crashed || cand.inPit) continue;
+            if (car.totalProgress > cand.totalProgress + 0.0012 && Math.hypot(cand.x - car.x, cand.y - car.y) < 55) {
+              state.yellowOrder[myOrd] = cand.id;
+              state.yellowOrder[oi] = car.id;
+              if ((car.scOvertakeCooldown || 0) <= 0) {
+                car.scOvertakeCooldown = 3.5;
+                issueTrackPenalty(car, '⚠ SC中の追い越し！ +5秒ペナルティ');
+              }
+              break;
+            }
+          }
+        }
+      }
       // Decelerate smoothly as car approaches the Safety Car so it can catch up but never overtake it
       if (state.scActive && state.scCar && state.scCar.scMode === 'active' && !car.inPit) {
         let scGapT = state.scCar.trackT - car.trackT;
         if (scGapT < -0.5) scGapT += 1;
         if (scGapT > 0.5) scGapT -= 1;
+        if (car.isPlayer && state.phase === 'racing' && !car.crashed) {
+          if (scGapT > 0.0012 && scGapT < 0.08) car.wasBehindSc = true;
+          else if (car.wasBehindSc && scGapT < -0.0008 && scGapT > -0.05 && Math.hypot(state.scCar.x - car.x, state.scCar.y - car.y) < 65) {
+            car.wasBehindSc = false;
+            if ((car.scOvertakeCooldown || 0) <= 0) {
+              car.scOvertakeCooldown = 3.5;
+              issueTrackPenalty(car, '⚠ セーフティカー追い越し！ +5秒ペナルティ');
+            }
+          }
+        }
         if (scGapT > -0.003 && scGapT < 0.015) {
           const approachFrac = Math.max(0, Math.min(1, (scGapT - 0.0018) / (0.015 - 0.0018)));
           const scMaxV = scGapT < 0.0018 ? Math.max(10, scBaseSpd * 0.84) : (scBaseSpd * 0.96 + approachFrac * 8.5);
@@ -2853,7 +2883,7 @@
         while (angDiff > Math.PI) angDiff -= Math.PI * 2; while (angDiff < -Math.PI) angDiff += Math.PI * 2;
         car.angle += angDiff * Math.min(0.22, 7 * dt);
         if (car.isPlayer && Math.abs(vn) > 1.8 && (state.raceTime - (car.lastHitSfx || 0)) > 0.18) { car.lastHitSfx = state.raceTime; sound.vibrateImpact(Math.min(1.3, Math.max(0.35, Math.abs(vn) / 14))); }
-        if (car.isPlayer && (config.crashMode === 'wall' || config.crashMode === 'full') && Math.abs(vn) > 22) triggerPlayerCrash('BARRIER IMPACT');
+        if (car.isPlayer && !wantOverboost && (config.crashMode === 'wall' || config.crashMode === 'full') && Math.abs(vn) > 22) triggerPlayerCrash('BARRIER IMPACT');
       }
     }
 
@@ -3023,14 +3053,14 @@
           if (relSpd >= 55.56) {
             spawnSafetyCar();
             if (a.isPlayer || b.isPlayer) {
-              if (config.crashMode === 'full') triggerPlayerCrash('MAJOR COLLISION 200+ KM/H');
+              if (config.crashMode === 'full' && !touch.gasOverboost) triggerPlayerCrash('MAJOR COLLISION 200+ KM/H');
               else showBanner('💥 MAJOR COLLISION 200+ KM/H — SAFETY CAR!', 'text-red-400 border-red-500 animate-pulse-fast');
             } else {
               const victim = a.speed < b.speed ? a : b;
               victim.crashed = true; victim.crashedAt = state.raceTime; victim.vx = 0; victim.vy = 0; victim.speed = 0; attachCarFire(victim);
               showBanner(`💥 ${victim.code} CRASHED — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
             }
-          } else if ((a.isPlayer || b.isPlayer) && config.crashMode === 'full') {
+          } else if ((a.isPlayer || b.isPlayer) && config.crashMode === 'full' && !touch.gasOverboost) {
             if (relSpd > 26) {
               triggerPlayerCrash('CAR COLLISION');
             } else if (relSpd > 11) {
@@ -3072,7 +3102,7 @@
 
   function triggerPlayerCrash(reason) {
     const p = state.player;
-    if (!p || p.crashed || (state.phase !== 'racing' && state.phase !== 'victory_lap')) return;
+    if (!p || p.crashed || touch.gasOverboost || (state.phase !== 'racing' && state.phase !== 'victory_lap')) return;
     p.crashed = true; p.crashedAt = state.raceTime; p.vx = 0; p.vy = 0; p.speed = 0;
     state.crashReason = reason;
     if (p.meshData) { p.meshData.group.rotation.x += 0.18; p.meshData.group.rotation.z -= 0.12; }
@@ -3381,6 +3411,7 @@
     sc.group.visible = true;
     state.scActive = true; state.scTimer = 18.0; state.flag = 'SC';
     state.yellowOrder = [...state.cars].filter(c => !c.crashed).sort((a, b) => b.totalProgress - a.totalProgress).map(c => c.id);
+    for (const c of state.cars) { c.wasBehindSc = false; c.scOvertakeCooldown = 0; }
     showBanner('🟠 SAFETY CAR DEPLOYED — NO OVERTAKING', 'text-amber-300 border-amber-400/70 animate-pulse-fast');
   }
 
@@ -3501,7 +3532,7 @@
     issueTrackPenalty(car);
   }
 
-  function issueTrackPenalty(car) {
+  function issueTrackPenalty(car, customPrefix) {
     car.offTrackCooldown = 4.5;
     car.penaltySec = (car.penaltySec || 0) + 5;
     car.penaltyChoiceTimer = 10.0;
@@ -3515,7 +3546,8 @@
       box.classList.remove('hidden');
     }
     sound.beep(320, 0.18, 0.3);
-    showBanner(`⚠ +5秒タイムペナルティ (合計 +${car.penaltySec}s)`, 'text-rose-300 border-rose-500 animate-pulse-fast');
+    const msg = customPrefix ? `${customPrefix} (合計 +${car.penaltySec}s)` : `⚠ +5秒タイムペナルティ (合計 +${car.penaltySec}s)`;
+    showBanner(msg, 'text-rose-300 border-rose-500 animate-pulse-fast');
   }
 
   document.getElementById('penServePostBtn').addEventListener('click', () => {
@@ -4183,13 +4215,14 @@
       if (gStartY === null) return;
       const up = gStartY - cy;
       const left = gStartX - cx;
-      touch.gasOverboost = left > 22;
-      touch.gasErs = up > 26;
+      const absDy = Math.abs(cy - gStartY);
+      touch.gasOverboost = left > 28 && absDy <= 12 && left >= absDy * 3.2;
+      touch.gasErs = !touch.gasOverboost && up > 26;
       if (touch.gasOverboost) {
         tGasEl.style.boxShadow = '0 0 22px #f43f5e'; tGasEl.textContent = 'BOOST 🚀';
       } else if (touch.gasErs) {
         tGasEl.style.boxShadow = '0 0 18px #22d3ee'; tGasEl.textContent = 'GAS ⚡';
-      } else if (up < 16 && left < 14) {
+      } else {
         tGasEl.style.boxShadow = ''; tGasEl.textContent = 'GAS';
       }
     };
