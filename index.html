@@ -379,7 +379,7 @@
         <div data-tabpanel="race" class="home-tab-panel space-y-4">
           <div class="bg-slate-900/75 rounded-2xl p-4 border border-white/10">
             <label class="block text-xs font-black uppercase tracking-wider text-red-300 mb-3">1. 実在サーキット選択 (Circuit)</label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="circuitCards">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="circuitCards">
               <button data-circuit="suzuka" class="circuit-card text-left p-4 rounded-xl bg-red-600/20 border-2 border-red-500 transition cursor-pointer">
                 <div class="flex items-center justify-between mb-1">
                   <span class="font-black text-base text-white">🇯🇵 Suzuka</span>
@@ -403,6 +403,14 @@
                 </div>
                 <div class="text-xs text-slate-300">19 Turns • オールージュ</div>
                 <div class="text-[11px] text-slate-400 mt-1.5 mono">REC 1:44.701</div>
+              </button>
+              <button data-circuit="monaco" class="circuit-card text-left p-4 rounded-xl bg-slate-800/70 border border-white/10 hover:border-white/30 transition cursor-pointer">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-black text-base text-white">🇲🇨 Monaco</span>
+                  <span class="text-[11px] mono text-slate-300 font-bold">3.337 km</span>
+                </div>
+                <div class="text-xs text-slate-300">19 Turns • 市街地・高低差</div>
+                <div class="text-[11px] text-slate-400 mt-1.5 mono">REC 1:12.909</div>
               </button>
             </div>
           </div>
@@ -552,24 +560,25 @@
     suzuka: {
       id: 'suzuka', name: 'Suzuka Circuit', shortName: 'SUZUKA GP',
       realLengthKm: 5.807, turns: 18, recordStr: '1:30.965', laps: 5,
-      trackWidth: 17.5, scale: 1.2193, hasOverpass: true,
-      overpassT: [0.825, 0.915], underpassT: [0.30, 0.41],
+      trackWidth: 17.5, scale: 1.2239, hasOverpass: true,
+      overpassT: [0.80, 0.89], underpassT: [0.27, 0.38],
       elevationFn: (t) => {
         let y = 2.0 + Math.sin(t * Math.PI * 2) * 0.6;
-        if (t > 0.825 && t < 0.915) {
-          const u = (t - 0.825) / (0.915 - 0.825);
+        if (t > 0.80 && t < 0.89) {
+          const u = (t - 0.80) / (0.89 - 0.80);
           y += 0.5 * (1 - Math.cos(u * Math.PI * 2)) * 11.5;
         }
         return y;
       },
       controlPoints: [
         [1480, 480], [1640, 640], [1780, 810], [1820, 910], [1720, 930],
-        [1620, 820], [1530, 750], [1430, 760], [1370, 660], [1260, 650],
-        [1230, 540], [1160, 470], [1020, 385], [890, 320], [820, 410],
-        [760, 435], [715, 360], [705, 230], [665, 165],
-        [605, 255], [520, 345], [380, 325], [190, 185], [100, 120],
-        [120, 225], [270, 360], [520, 475], [760, 560], [925, 505],
-        [1020, 385], [1130, 310], [1185, 345], [1245, 305], [1355, 355]
+        [1620, 820], [1510, 745], [1425, 755], [1360, 665], [1265, 648],
+        [1235, 550], [1165, 468], [1020, 385], [892, 322],  [855, 372],
+        [818, 418],  [760, 434],  [716, 360],  [706, 232],  [672, 166],
+        [645, 188],  [605, 255],  [520, 345],  [380, 325],  [190, 185],
+        [104, 120],  [100, 165],  [132, 235],  [270, 360],  [520, 475],
+        [760, 560],  [925, 505],  [1020, 385], [1128, 312], [1178, 344],
+        [1208, 344], [1242, 306], [1278, 312], [1360, 362]
       ],
       drsZones: [
         { detectT: 0.94, startT: 0.97, endT: 0.04, name: 'Main Straight DRS' },
@@ -581,46 +590,82 @@
     monza: {
       id: 'monza', name: 'Autodromo Nazionale Monza', shortName: 'ITALIAN GP',
       realLengthKm: 5.793, turns: 11, recordStr: '1:20.901', laps: 5,
-      trackWidth: 18.0, scale: 4.35, hasOverpass: false,
+      trackWidth: 18.0, scale: 4.5561, hasOverpass: false,
       elevationFn: (t) => 2.0 + Math.sin(t * Math.PI * 2) * 0.6,
       controlPoints: [
-        [465, 378], [270, 378], [195, 378], [132, 354], [96, 282],
-        [120, 204], [198, 168], [222, 147], [246, 168], [342, 162],
-        [402, 138], [468, 126], [516, 159], [534, 180], [588, 228],
-        [576, 306], [519, 354], [510, 378]
+        [248, 455], [245, 310], [243, 195], [243, 165], [258, 160],
+        [258, 146], [244, 140], [252, 102], [285, 68],  [332, 56],
+        [358, 60],  [364, 76],  [382, 76],  [392, 66],  [432, 74],
+        [448, 92],  [448, 118], [432, 138], [402, 178], [380, 222],
+        [364, 248], [378, 265], [374, 282], [356, 302], [350, 390],
+        [344, 485], [334, 535], [306, 554], [270, 544], [252, 505]
       ],
       drsZones: [
-        { detectT: 0.90, startT: 0.95, endT: 0.11, name: 'Main Straight DRS' },
-        { detectT: 0.50, startT: 0.54, endT: 0.65, name: 'Ascari Approach DRS' }
+        { detectT: 0.90, startT: 0.945, endT: 0.08, name: 'Main Straight DRS' },
+        { detectT: 0.72, startT: 0.76, endT: 0.85, name: 'Back Straight DRS' }
       ],
-      pitRange: [0.88, 0.985],
+      pitRange: [0.935, 0.992],
       skyTop: 0x1d4ed8, skyHorizon: 0xbae6fd, kerbA: '#009246', kerbB: '#ce2b37'
     },
     spa: {
       id: 'spa', name: 'Circuit de Spa-Francorchamps', shortName: 'BELGIAN GP',
       realLengthKm: 7.004, turns: 19, recordStr: '1:44.701', laps: 4,
-      trackWidth: 18.0, scale: 5.2, hasOverpass: false,
+      trackWidth: 18.0, scale: 5.0625, hasOverpass: false,
       elevationFn: (t) => {
         const base = Math.cos(t * Math.PI * 2) * 2.2 + 4.0;
-        if (t > 0.10 && t < 0.38) {
-          const u = (t - 0.10) / 0.28;
+        if (t > 0.13 && t < 0.44) {
+          const u = (t - 0.13) / 0.31;
           const smoothBell = 0.5 - 0.5 * Math.cos(u * Math.PI * 2);
-          return base + smoothBell * 20.0;
+          return base + smoothBell * 24.0;
         }
         return base;
       },
       controlPoints: [
-        [306, 378], [234, 366], [192, 366], [180, 348], [138, 336],
-        [126, 276], [198, 222], [276, 198], [342, 222], [396, 252],
-        [450, 204], [504, 222], [552, 180], [576, 132], [528, 120],
-        [408, 186], [324, 258], [294, 306], [324, 348]
+        [235, 225], [195, 185], [176, 166], [172, 154], [188, 152],
+        [232, 184], [258, 198], [278, 190], [298, 174], [368, 138],
+        [442, 102], [472, 88],  [486, 98],  [498, 106], [490, 124],
+        [468, 148], [452, 164], [464, 184], [488, 192], [525, 196],
+        [568, 222], [582, 246], [562, 268], [598, 278], [615, 276],
+        [628, 294], [652, 328], [666, 355], [645, 378], [560, 366],
+        [465, 344], [375, 314], [296, 282], [276, 276], [268, 258],
+        [254, 248]
       ],
       drsZones: [
-        { detectT: 0.16, startT: 0.21, endT: 0.34, name: 'Kemmel Straight DRS' },
-        { detectT: 0.90, startT: 0.95, endT: 0.05, name: 'Start/Finish DRS' }
+        { detectT: 0.17, startT: 0.21, endT: 0.29, name: 'Kemmel Straight DRS' },
+        { detectT: 0.91, startT: 0.965, endT: 0.04, name: 'Start/Finish DRS' }
       ],
-      pitRange: [0.88, 0.985],
+      pitRange: [0.955, 0.994],
       skyTop: 0x334155, skyHorizon: 0x94a3b8, kerbA: '#dc2626', kerbB: '#facc15'
+    },
+    monaco: {
+      id: 'monaco', name: 'Circuit de Monaco', shortName: 'MONACO GP',
+      realLengthKm: 3.337, turns: 19, recordStr: '1:12.909', laps: 6,
+      trackWidth: 14.0, scale: 1.0269, hasOverpass: false,
+      elevationFn: (t) => {
+        let y = 2.8;
+        if (t > 0.06 && t < 0.45) {
+          const u = (t - 0.06) / 0.39;
+          y += Math.pow(Math.sin(u * Math.PI), 1.35) * 38.5;
+        }
+        return y;
+      },
+      controlPoints: [
+        [115, 360], [210, 225], [265, 148], [285, 132], [308, 154],
+        [435, 252], [565, 350], [640, 412], [695, 434], [718, 398],
+        [714, 328], [744, 290], [840, 260], [925, 232], [945, 244],
+        [912, 295], [858, 378], [852, 415], [886, 420], [938, 342],
+        [960, 336], [986, 378], [988, 402], [938, 444], [845, 484],
+        [728, 492], [612, 462], [508, 405], [480, 384], [458, 420],
+        [432, 422], [405, 386], [340, 315], [302, 268], [276, 265],
+        [245, 308], [224, 342], [218, 375], [194, 415], [164, 436],
+        [136, 432], [118, 458], [115, 512], [122, 562], [136, 598],
+        [125, 616], [96,  605], [40,  550], [28,  520], [52,  475]
+      ],
+      drsZones: [
+        { detectT: 0.85, startT: 0.945, endT: 0.055, name: 'Main Straight DRS' }
+      ],
+      pitRange: [0.945, 0.992],
+      skyTop: 0x0284c7, skyHorizon: 0xbae6fd, kerbA: '#dc2626', kerbB: '#f8fafc'
     }
   };
 
@@ -1041,10 +1086,13 @@
   }
 
   function createCheckerTexture() {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+    const c = document.createElement('canvas'); c.width = 64; c.height = 512;
     const g = c.getContext('2d');
-    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 512, 128);
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 16; x++) { g.fillStyle = (x + y) % 2 === 0 ? '#ffffff' : '#05070a'; g.fillRect(x * 32, y * 32, 32, 32); }
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 512);
+    for (let y = 0; y < 24; y++) for (let x = 0; x < 2; x++) {
+      g.fillStyle = (x + y) % 2 === 0 ? '#ffffff' : '#05070a';
+      g.fillRect(x * 32, y * (512 / 24), 32, 512 / 24 + 0.5);
+    }
     const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
     return tex;
   }
@@ -1070,7 +1118,7 @@
 
   function build3DCircuit(circuit, spline) {
     while (trackGroup.children.length) trackGroup.remove(trackGroup.children[0]);
-    const N = spline.N, barrierOffset = circuit.trackWidth * 0.5 + 8.5;
+    const N = spline.N, barrierOffset = circuit.trackWidth * 0.5 + (circuit.id === 'monaco' ? 2.6 : 8.5);
 
     let cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity;
     for (const sp of spline.samples) {
@@ -1108,13 +1156,84 @@
     trackGroup.add(sun, sun.target);
 
     const grassTex = createGrassTexture();
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(7500, 7500), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 }));
-    ground.rotation.x = -Math.PI / 2; ground.position.set(cx, 1.25, cz); ground.receiveShadow = true;
-    trackGroup.add(ground);
+    let getTerrainY = (wx, wz) => 1.25;
+    if (circuit.id === 'monaco') {
+      // Mediterranean Sea plane (Port Hercule & Riviera coast)
+      const seaMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.18, metalness: 0.32, envMapIntensity: 0.85 });
+      const seaMesh = new THREE.Mesh(new THREE.PlaneGeometry(7500, 7500), seaMat);
+      seaMesh.rotation.x = -Math.PI / 2; seaMesh.position.set(cx, 0.9, cz);
+      trackGroup.add(seaMesh);
+
+      // 3D Mountain & Harbour Terrain Mesh (ground itself rises like a mountain under Beau Rivage/Casino/Fairmont, strictly below road!)
+      const tSize = 2000, tSeg = 180;
+      const tGeo = new THREE.PlaneGeometry(tSize, tSize, tSeg, tSeg);
+      tGeo.rotateX(-Math.PI / 2);
+      const tPos = tGeo.attributes.position;
+      const tUvs = tGeo.attributes.uv;
+      const stepK = 3;
+      const tGridY = new Float32Array((tSeg + 1) * (tSeg + 1));
+      for (let vi = 0; vi < tPos.count; vi++) {
+        const lx = tPos.getX(vi), lz = tPos.getZ(vi);
+        const wx = cx + lx, wz = cz + lz;
+        let bestD2 = Infinity, bestSp = spline.samples[0];
+        let minNearbyRoadY = Infinity;
+        for (let k = 0; k < N; k += stepK) {
+          const sp = spline.samples[k];
+          const d2 = (wx - sp.x) * (wx - sp.x) + (wz - sp.y) * (wz - sp.y);
+          if (d2 < bestD2) { bestD2 = d2; bestSp = sp; }
+          if (d2 < 784 && sp.elev < minNearbyRoadY) minNearbyRoadY = sp.elev;
+        }
+        const dist = Math.sqrt(bestD2);
+        const sideDot = (wx - bestSp.x) * bestSp.nx + (wz - bestSp.y) * bestSp.ny;
+        // Sea / Port Hercule Harbour basin (center-south/east inside the bay & along the southern Riviera coast)
+        const inBay = (wx > cx - 360 && wx < cx + 620 && wz > cz - 20 && wz < cz + 420 && bestSp.elev < 7.5 && sideDot < -16);
+        const inOpenSea = (wz > cz + 260 && wx > cx - 320) || (wx > cx + 560 && wz > cz + 60);
+        const inHarbour = inBay || inOpenSea;
+        const roadClearance = 0.55;
+        let h = bestSp.elev - roadClearance;
+        if (dist > 26) {
+          const extraD = dist - 26;
+          if (inHarbour) {
+            const seaBlend = Math.min(1, extraD / 34);
+            h = (bestSp.elev - roadClearance) * (1 - seaBlend) + (-1.4) * seaBlend;
+          } else {
+            // Mountain hillside rising inland (north / low wz) + Rock of Monaco cliff (southwest behind Rascasse)
+            const inlandFactor = Math.max(0, Math.min(1, (cz + 80 - wz) / 480));
+            const rocherCliff = (wx < cx - 320 && wz > cz + 120) ? 0.22 : 0;
+            const hillRise = Math.min(95, extraD * (0.13 + inlandFactor * 0.25 + rocherCliff));
+            const ridgeNoise = Math.sin(wx * 0.008) * Math.cos(wz * 0.008) * 6.5 + Math.sin(wx * 0.019 + wz * 0.015) * 3.0;
+            const blendHill = Math.min(1, extraD / 36);
+            h = (bestSp.elev - roadClearance) + blendHill * (hillRise + ridgeNoise);
+          }
+        }
+        if (minNearbyRoadY < Infinity) h = Math.min(h, minNearbyRoadY - roadClearance);
+        tPos.setXYZ(vi, wx, h, wz);
+        tUvs.setXY(vi, wx * 0.035, wz * 0.035);
+        tGridY[vi] = h;
+      }
+      tGeo.computeVertexNormals();
+      const tMesh = new THREE.Mesh(tGeo, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 }));
+      tMesh.receiveShadow = true;
+      trackGroup.add(tMesh);
+      getTerrainY = (wx, wz) => {
+        const gx = ((wx - cx) / tSize + 0.5) * tSeg;
+        const gz = ((wz - cz) / tSize + 0.5) * tSeg;
+        if (gx < 0 || gx >= tSeg || gz < 0 || gz >= tSeg) return 1.25;
+        const ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
+        const stride = tSeg + 1;
+        const y00 = tGridY[iz * stride + ix], y10 = tGridY[iz * stride + ix + 1];
+        const y01 = tGridY[(iz + 1) * stride + ix], y11 = tGridY[(iz + 1) * stride + ix + 1];
+        return (y00 * (1 - fx) + y10 * fx) * (1 - fz) + (y01 * (1 - fx) + y11 * fx) * fz;
+      };
+    } else {
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(7500, 7500), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 }));
+      ground.rotation.x = -Math.PI / 2; ground.position.set(cx, 1.25, cz); ground.receiveShadow = true;
+      trackGroup.add(ground);
+    }
 
     // Green grass verge right outside kerbs up to guardrails (yOffset -0.08 so road never gets covered by grass!)
     const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92, side: THREE.DoubleSide });
-    const gPos = [], gUvs = [], gIdx = [], gHalfW = (circuit.trackWidth + 19.0) * 0.5;
+    const gPos = [], gUvs = [], gIdx = [], gHalfW = (circuit.trackWidth + (circuit.id === 'monaco' ? 6.5 : 19.0)) * 0.5;
     let gDist = 0, gC = 0;
     for (let i = 0; i <= N; i++) {
       const s = spline.samples[i % N];
@@ -1146,7 +1265,7 @@
       brGeo.setIndex(bI); brGeo.computeVertexNormals();
       trackGroup.add(new THREE.Mesh(brGeo, new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85, side: THREE.DoubleSide })));
     }
-    trackGroup.add(groundGrassMesh);
+    if (circuit.id !== 'monaco') trackGroup.add(groundGrassMesh);
 
     const asphaltTex = createAsphaltTexture(circuit.kerbA, circuit.kerbB);
     const roadMat = window._roadMat = new THREE.MeshStandardMaterial({ map: asphaltTex, bumpMap: asphaltTex, bumpScale: 0.06, roughness: 0.78, metalness: 0.04, envMapIntensity: 0.25, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -1176,17 +1295,9 @@
     }
 
     const sf = spline.samples[0];
-    const sfDecal = new THREE.Mesh(new THREE.PlaneGeometry(4.4, circuit.trackWidth - 1.4), new THREE.MeshStandardMaterial({ map: createCheckerTexture(), roughness: 0.5 }));
+    const sfDecal = new THREE.Mesh(new THREE.PlaneGeometry(1.5, circuit.trackWidth - 1.4), new THREE.MeshStandardMaterial({ map: createCheckerTexture(), roughness: 0.5 }));
     sfDecal.rotation.x = -Math.PI / 2; sfDecal.rotation.z = -sf.angle; sfDecal.position.set(sf.x, sf.elev + 0.035, sf.y); sfDecal.receiveShadow = true;
     trackGroup.add(sfDecal);
-
-    const sfBorderMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    [-2.4, 2.4].forEach(off => {
-      const bLine = new THREE.Mesh(new THREE.PlaneGeometry(0.35, circuit.trackWidth - 1.4), sfBorderMat);
-      bLine.rotation.x = -Math.PI / 2; bLine.rotation.z = -sf.angle;
-      bLine.position.set(sf.x + sf.tx * off, sf.elev + 0.036, sf.y + sf.ty * off);
-      trackGroup.add(bLine);
-    });
 
     // U-shaped white starting grid boxes for all 20 grid slots
     const gridLineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -1281,7 +1392,7 @@
       window._marshalFlags.push({ pivot: armPivot, mat: fMat, mesh: fMesh, isMainStarter });
       if (isMainStarter) window._starterFlag = armPivot;
     };
-    const sfPitSide = (circuit.id === 'suzuka') ? 1 : -1;
+    const sfPitSide = (circuit.id === 'suzuka' || circuit.id === 'monaco') ? 1 : -1;
     buildMarshalStand(sf, sfPitSide, true);
     [0.24, 0.52, 0.78].forEach(mt => buildMarshalStand(getSplinePoint(spline, mt), -sfPitSide, false));
 
@@ -1295,11 +1406,11 @@
         const sA = spline.samples[(i + 6) % N], sB = spline.samples[(i - 6 + N) % N];
         let cAng = sA.angle - sB.angle; while (cAng > Math.PI) cAng -= Math.PI * 2; while (cAng < -Math.PI) cAng += Math.PI * 2;
         const isOutsideCurve = Math.abs(cAng) > 0.08 && (cAng * sideSign < 0);
-        const extraRunoff = isOutsideCurve ? Math.min(12.5, Math.abs(cAng) * 26.0) : 0;
+        const extraRunoff = circuit.id === 'monaco' ? (isOutsideCurve ? Math.min(4.0, Math.abs(cAng) * 8.0) : 0) : (isOutsideCurve ? Math.min(12.5, Math.abs(cAng) * 26.0) : 0);
         const effOff = barrierOffset + extraRunoff;
         if (sideSign < 0) s.barrierDistL = effOff; else s.barrierDistR = effOff;
         const bx = s.x + s.nx * effOff * sideSign, bz = s.y + s.ny * effOff * sideSign;
-        const pitSide = (circuit.id === 'suzuka') ? 1 : -1;
+        const pitSide = (circuit.id === 'suzuka' || circuit.id === 'monaco') ? 1 : -1;
         const inPitOpening = (sideSign === pitSide) && inTRange(s.t, 0.940, 0.995);
         const inGrassRunoff = false;
         let overlaps = false;
@@ -1324,6 +1435,29 @@
       bGeo.setIndex(bIdx); bGeo.computeVertexNormals();
       const bMesh = new THREE.Mesh(bGeo, barrierMat); bMesh.castShadow = true; bMesh.receiveShadow = true;
       trackGroup.add(bMesh);
+      if (circuit.id === 'monaco') {
+        // FIA Catch-Fencing above Monaco street barriers
+        const cfPos = [], cfUvs = [], cfIdx = [];
+        for (let i = 0; i <= N; i++) {
+          const bx = bPos[i * 6], by = bPos[i * 6 + 1] + 1.55, bz = bPos[i * 6 + 2];
+          cfPos.push(bx, by, bz, bx, by + 2.4, bz);
+          cfUvs.push(bUvs[i * 4] * 1.4, 0, bUvs[i * 4] * 1.4, 1);
+        }
+        for (let i = 0; i < N; i++) {
+          const s = spline.samples[i % N];
+          if (inTRange(s.t, 0.450, 0.550)) continue;
+          if (valid[i] && valid[i + 1]) {
+            const dx = cfPos[(i + 1) * 6] - cfPos[i * 6], dz = cfPos[(i + 1) * 6 + 2] - cfPos[i * 6 + 2];
+            if (dx * s.tx + dz * s.ty > 0.2) { const b = i * 2; cfIdx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+          }
+        }
+        const cfGeo = new THREE.BufferGeometry();
+        cfGeo.setAttribute('position', new THREE.Float32BufferAttribute(cfPos, 3));
+        cfGeo.setAttribute('uv', new THREE.Float32BufferAttribute(cfUvs, 2));
+        cfGeo.setIndex(cfIdx);
+        const cfMat = new THREE.MeshBasicMaterial({ color: 0xcbd5e1, wireframe: true, transparent: true, opacity: 0.34, side: THREE.DoubleSide });
+        trackGroup.add(new THREE.Mesh(cfGeo, cfMat));
+      }
     };
     buildBarrier(1); buildBarrier(-1);
 
@@ -1356,7 +1490,7 @@
     // Pit Lane with smooth angled Entry/Exit connecting seamlessly to Main Course + Wire-Mesh Pit Wall Fence
     const pitPos = [], pitUvs = [], pitIdx = [], pitStartI = Math.floor(0.934 * N), pitEndI = Math.floor(0.997 * N);
     let pCount = 0;
-    const pSide = (circuit.id === 'suzuka') ? 1 : -1, hwPit = circuit.trackWidth * 0.5;
+    const pSide = (circuit.id === 'suzuka' || circuit.id === 'monaco') ? 1 : -1, hwPit = circuit.trackWidth * 0.5;
     for (let i = pitStartI; i <= pitEndI; i++) {
       const s = spline.samples[i % N];
       let blend = 1.0;
@@ -1472,6 +1606,8 @@
       const h = hex.replace('#', '');
       return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
     };
+    const baySpacing = 0.0035 * (spline.totalLen || 5800);
+    const pitBoxLen = Math.min(13.2, baySpacing * 0.82);
     state.pitBayObjects = {};
     TEAM_PIT_ORDER.forEach((tk, bi) => {
       const bt = PIT_BAY_SLOTS[bi];
@@ -1480,7 +1616,7 @@
       const normalTex = makePitBoxTex(bCol, 'rgba(255,255,255,0.08)', tk, '#e2e8f0');
       const activeTex = makePitBoxTex(bCol, hexToRgba(bCol, 0.32), 'PIT BOX', '#ffffff');
       const boxMat = new THREE.MeshBasicMaterial({ map: normalTex, transparent: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, depthWrite: false });
-      const boxMesh = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 5.6), boxMat);
+      const boxMesh = new THREE.Mesh(new THREE.PlaneGeometry(pitBoxLen, 5.6), boxMat);
       boxMesh.rotation.x = -Math.PI / 2; boxMesh.rotation.z = -bp.angle;
       boxMesh.position.set(bp.x + bp.nx * pSide * (hwPit + 11.7), bp.elev + 0.055, bp.y + bp.ny * pSide * (hwPit + 11.7));
       trackGroup.add(boxMesh);
@@ -1567,25 +1703,28 @@
       ...TEAM_PIT_ORDER.map((tk, i) => ({ t: PIT_BAY_SLOTS[i], label: tk, col: teamBayCols[tk] || '#94a3b8' })),
       { t: 0.9854, label: 'SCR', col: '#eab308' }
     ];
+    const garBayW = Math.min(13.8, baySpacing * 0.84);
+    const garPillarX = -baySpacing * 0.48;
+    const signW = Math.min(2.6, garBayW * 0.24);
     allGarBays.forEach((gb) => {
       const bp = getSplinePoint(spline, gb.t);
       const bayGrp = new THREE.Group();
       bayGrp.position.set(bp.x + bp.nx * pSide * (hwPit + 18.45), bp.elev, bp.y + bp.ny * pSide * (hwPit + 18.45));
       bayGrp.rotation.y = -bp.angle + (pSide > 0 ? Math.PI : 0);
-      const bayOpen = new THREE.Mesh(new THREE.BoxGeometry(13.8, 3.6, 0.55), bayDarkMat);
+      const bayOpen = new THREE.Mesh(new THREE.BoxGeometry(garBayW, 3.6, 0.55), bayDarkMat);
       bayOpen.position.set(0, 1.85, 0);
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.3, 4.2, 0.8), panelWhiteMat);
-      pillar.position.set(-8.2, 2.1, 0.15);
-      const upperMullion = new THREE.Mesh(new THREE.BoxGeometry(0.65, 3.4, 0.75), panelWhiteMat);
-      upperMullion.position.set(-8.2, 7.15, 0.05);
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.2, 0.8), panelWhiteMat);
+      pillar.position.set(garPillarX, 2.1, 0.15);
+      const upperMullion = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3.4, 0.75), panelWhiteMat);
+      upperMullion.position.set(garPillarX, 7.15, 0.05);
       const nc = document.createElement('canvas'); nc.width = 128; nc.height = 64;
       const ng = nc.getContext('2d'); ng.fillStyle = '#0f172a'; ng.fillRect(0, 0, 128, 64);
       ng.fillStyle = gb.col; ng.fillRect(0, 0, 128, 10);
       ng.fillStyle = '#ffffff'; ng.font = '900 32px Inter, sans-serif'; ng.textAlign = 'center'; ng.textBaseline = 'middle';
       ng.fillText(gb.label, 64, 38);
-      const numSign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(nc) }));
+      const numSign = new THREE.Mesh(new THREE.PlaneGeometry(signW, signW * 0.5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(nc) }));
       numSign.position.set(0, 4.4, 0.72);
-      const bayBar = new THREE.Mesh(new THREE.BoxGeometry(13.8, 0.36, 0.32), new THREE.MeshBasicMaterial({ color: gb.col }));
+      const bayBar = new THREE.Mesh(new THREE.BoxGeometry(garBayW, 0.36, 0.32), new THREE.MeshBasicMaterial({ color: gb.col }));
       bayBar.position.set(0, 3.7, 0.25);
       bayGrp.add(bayOpen, pillar, upperMullion, numSign, bayBar);
       trackGroup.add(bayGrp);
@@ -1619,8 +1758,9 @@
           if (!isClearOfTrack(wx, wz, barrierOffset + 4)) return;
         }
       }
+      const gyStand = (circuit.id === 'monaco') ? Math.max(1.5, getTerrainY(gx, gz)) : sp.elev;
       const gs = new THREE.Group();
-      gs.position.set(gx, sp.elev, gz);
+      gs.position.set(gx, gyStand, gz);
       gs.rotation.y = -sp.angle + (sideSign > 0 ? Math.PI : 0) + yawBias;
       const slopeLen = Math.hypot(depthM, 11.5);
       const slopeAng = Math.atan2(11.5, depthM);
@@ -1646,9 +1786,212 @@
       addGrandstand(0.65, 1, 65, 16, 0.0);      // Spoon Curve
       addGrandstand(0.915, 1, 85, 18, -0.06);   // Q1/Q2 Casio Triangle
     } else if (circuit.id === 'monza') {
-      addGrandstand(0.93, 1, 160, 22, 0.0);
-      addGrandstand(0.04, 1, 85, 18, 0.1);
-      addGrandstand(0.82, 1, 90, 18, 0.0);
+      addGrandstand(0.955, 1, 150, 22, 0.0);
+      addGrandstand(0.08, -1, 85, 18, 0.1);
+      addGrandstand(0.87, -1, 95, 18, 0.0);
+    } else if (circuit.id === 'monaco') {
+      addGrandstand(0.96, -1, 115, 18, 0.0);   // Main Straight K-Grandstands (inland side; pit is on right)
+      addGrandstand(0.03, 1, 75, 15, 0.0);     // Boulevard Albert 1er Harbourside (K1-K6)
+      addGrandstand(0.06, -1, 62, 14, 0.12);   // Sainte-Devote (Tribune A)
+      addGrandstand(0.22, -1, 68, 15, 0.0);    // Casino Square (Tribune B)
+      addGrandstand(0.68, -1, 65, 15, 0.0);    // Tabac (Tribune L)
+      addGrandstand(0.75, -1, 72, 16, 0.0);    // Swimming Pool Harbourside (Tribune T1-T3)
+      addGrandstand(0.77, 1, 62, 14, 0.0);     // Swimming Pool Inland (Tribune X1-X2)
+      addGrandstand(0.88, 1, 52, 14, 0.06);    // La Rascasse (Tribune V)
+
+      // Iconic Monaco Tunnel (Tunnel Louis II, t=0.495..0.595)
+      // Fixed orientation: BoxGeometry(alongTrack, height, acrossTrack) for rotation.y = -sp.angle -> NO center ceiling beam!
+      const tunInWallMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.82, side: THREE.DoubleSide });
+      const tunCeilMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.90, side: THREE.DoubleSide });
+      const tunWalkwayMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.75, side: THREE.DoubleSide });
+      const tunExtMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.72, side: THREE.DoubleSide });
+      const tunParapetMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.72, side: THREE.DoubleSide });
+      const tunRoofGrass = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.9, side: THREE.DoubleSide });
+      const tunLightMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb, side: THREE.DoubleSide });
+      const tunMarkerMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide });
+      const tStart = Math.floor(0.455 * N), tEnd = Math.floor(0.545 * N), tunHW = circuit.trackWidth * 0.5 + 2.6;
+      const tWallLP = [], tWallLI = [], tWallRP = [], tWallRI = [], tCeilP = [], tCeilI = [];
+      const tExtP = [], tExtI = [], tTopP = [], tTopI = [], tWalkP = [], tWalkI = [];
+      const tLitLP = [], tLitLI = [], tLitRP = [], tLitRI = [];
+      let tc = 0;
+      for (let i = tStart; i <= tEnd; i++) {
+        const sp = spline.samples[i % N];
+        const lx = sp.x - sp.nx * tunHW, lz = sp.y - sp.ny * tunHW;
+        const rx = sp.x + sp.nx * tunHW, rz = sp.y + sp.ny * tunHW;
+        const elx = sp.x - sp.nx * (tunHW + 1.4), elz = sp.y - sp.ny * (tunHW + 1.4);
+        const erx = sp.x + sp.nx * (tunHW + 1.4), erz = sp.y + sp.ny * (tunHW + 1.4);
+        // Side walls + dark acoustic ceiling
+        tWallLP.push(lx, sp.elev, lz, lx, sp.elev + 5.2, lz, sp.x - sp.nx * (tunHW - 1.2), sp.elev + 6.4, sp.y - sp.ny * (tunHW - 1.2));
+        tWallRP.push(rx, sp.elev, rz, rx, sp.elev + 5.2, rz, sp.x + sp.nx * (tunHW - 1.2), sp.elev + 6.4, sp.y + sp.ny * (tunHW - 1.2));
+        tCeilP.push(sp.x - sp.nx * (tunHW - 1.2), sp.elev + 6.4, sp.y - sp.ny * (tunHW - 1.2), sp.x + sp.nx * (tunHW - 1.2), sp.elev + 6.4, sp.y + sp.ny * (tunHW - 1.2));
+        // Raised concrete pedestrian walkway on inland side (+sp.nx*1.3 inward from right/inland wall)
+        tWalkP.push(rx - sp.nx * 1.3, sp.elev + 0.45, rz - sp.ny * 1.3, rx, sp.elev + 0.45, rz);
+        // Outer architectural concrete cladding (grounded down to sp.elev - 2.5)
+        tExtP.push(elx, sp.elev - 2.5, elz, elx, sp.elev + 7.2, elz, erx, sp.elev + 7.2, erz, erx, sp.elev - 2.5, erz);
+        tTopP.push(elx + sp.nx * 0.3, sp.elev + 6.95, elz + sp.ny * 0.3, erx - sp.nx * 0.3, sp.elev + 6.95, erz - sp.ny * 0.3);
+        // Dual-side 3D LED light fixtures mounted inward from BOTH upper corners (zero coplanar z-fighting!)
+        if (i % 4 === 0 && i > tStart && i < tEnd) {
+          const ledL = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 0.65), tunLightMat);
+          ledL.position.set(sp.x - sp.nx * (tunHW - 0.72), sp.elev + 5.55, sp.y - sp.ny * (tunHW - 0.72));
+          ledL.rotation.y = -sp.angle; ledL.rotation.x = Math.PI * 0.25;
+          const ledR = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 0.65), tunLightMat);
+          ledR.position.set(sp.x + sp.nx * (tunHW - 0.72), sp.elev + 5.55, sp.y + sp.ny * (tunHW - 0.72));
+          ledR.rotation.y = -sp.angle; ledR.rotation.x = -Math.PI * 0.25;
+          trackGroup.add(ledL, ledR);
+        }
+        if (i < tEnd) {
+          const a = tc * 3, b = (tc + 1) * 3;
+          tWallLI.push(a, a+1, b, a+1, b+1, b, a+1, a+2, b+1, a+2, b+2, b+1);
+          tWallRI.push(a, b, a+1, a+1, b, b+1, a+1, b+1, a+2, a+2, b+1, b+2);
+          const ea = tc * 4, eb = (tc + 1) * 4;
+          tExtI.push(ea, ea+1, eb, ea+1, eb+1, eb, ea+1, ea+2, eb+1, ea+2, eb+2, eb+1, ea+2, ea+3, eb+2, ea+3, eb+3, eb+2);
+          const g = tc * 2;
+          tCeilI.push(g, g+2, g+1, g+1, g+2, g+3);
+          tWalkI.push(g, g+2, g+1, g+1, g+2, g+3);
+          tTopI.push(g, g+2, g+1, g+1, g+2, g+3);
+
+        }
+        // Exterior concrete columns/ribs & interior amber reflector markers (oriented correctly: alongX, heightY, acrossZ)
+        if (i % 7 === 0 && i > tStart && i < tEnd) {
+          const ribL = new THREE.Mesh(new THREE.BoxGeometry(1.4, 9.6, 0.9), tunParapetMat);
+          ribL.position.set(elx - sp.nx * 0.4, sp.elev + 2.3, elz - sp.ny * 0.4); ribL.rotation.y = -sp.angle;
+          const ribR = new THREE.Mesh(new THREE.BoxGeometry(1.4, 9.6, 0.9), tunParapetMat);
+          ribR.position.set(erx + sp.nx * 0.4, sp.elev + 2.3, erz + sp.ny * 0.4); ribR.rotation.y = -sp.angle;
+          const mkL = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 0.15), tunMarkerMat);
+          mkL.position.set(lx + sp.nx * 0.15, sp.elev + 1.1, lz + sp.ny * 0.15); mkL.rotation.y = -sp.angle;
+          const mkR = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 0.15), tunMarkerMat);
+          mkR.position.set(rx - sp.nx * 0.15, sp.elev + 1.1, rz - sp.ny * 0.15); mkR.rotation.y = -sp.angle;
+          trackGroup.add(ribL, ribR, mkL, mkR);
+        }
+        tc++;
+      }
+      // Clean Architectural Concrete Tunnel Portals at Entrance & Exit (alongX=2.4, acrossZ=tunHW*2+4.0)
+      [tStart, tEnd].forEach((pIdx) => {
+        const sp = spline.samples[pIdx % N];
+        const pL = new THREE.Mesh(new THREE.BoxGeometry(2.4, 8.2, 2.2), tunParapetMat);
+        pL.position.set(sp.x - sp.nx * (tunHW + 0.9), sp.elev + 3.6, sp.y - sp.ny * (tunHW + 0.9)); pL.rotation.y = -sp.angle;
+        const pR = new THREE.Mesh(new THREE.BoxGeometry(2.4, 8.2, 2.2), tunParapetMat);
+        pR.position.set(sp.x + sp.nx * (tunHW + 0.9), sp.elev + 3.6, sp.y + sp.ny * (tunHW + 0.9)); pR.rotation.y = -sp.angle;
+        const pTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.5, tunHW * 2 + 4.0), tunParapetMat);
+        pTop.position.set(sp.x, sp.elev + 7.1, sp.y); pTop.rotation.y = -sp.angle;
+        trackGroup.add(pL, pR, pTop);
+      });
+      const mkMesh = (p, idx, mat) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals(); return new THREE.Mesh(g, mat); };
+      trackGroup.add(
+        mkMesh(tWallLP, tWallLI, tunInWallMat), mkMesh(tWallRP, tWallRI, tunInWallMat),
+        mkMesh(tCeilP, tCeilI, tunCeilMat), mkMesh(tWalkP, tWalkI, tunWalkwayMat),
+        mkMesh(tExtP, tExtI, tunExtMat), mkMesh(tTopP, tTopI, tunRoofGrass)
+      );
+
+      // Fairmont Monte Carlo Hotel sitting directly above the Tunnel (iconic white/cream 7-story tiered Riviera resort)
+      const fairSp = getSplinePoint(spline, 0.50);
+      const fairMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+      const fairBalcMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
+      const fairGrp = new THREE.Group();
+      fairGrp.position.set(fairSp.x + fairSp.nx * 4.0, fairSp.elev + 7.2, fairSp.y + fairSp.ny * 4.0);
+      fairGrp.rotation.y = -fairSp.angle;
+      const fairBody = new THREE.Mesh(new THREE.BoxGeometry(115, 22, 26), fairMat);
+      fairBody.position.y = 11; fairBody.castShadow = true; fairBody.receiveShadow = true;
+      fairGrp.add(fairBody);
+      for (let fl = 1; fl <= 6; fl++) {
+        const balc = new THREE.Mesh(new THREE.BoxGeometry(116, 0.7, 27.6), fairBalcMat);
+        balc.position.y = fl * 3.2; fairGrp.add(balc);
+      }
+      trackGroup.add(fairGrp);
+
+      // Casino de Monte-Carlo (Belle Epoque cream & gold palace with green copper domes at Casino Square)
+      const casSp = getSplinePoint(spline, 0.22);
+      const casMat = new THREE.MeshStandardMaterial({ color: 0xf5ebd6, roughness: 0.68 });
+      const casDomeMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, metalness: 0.35, roughness: 0.45 });
+      const casGrp = new THREE.Group();
+      const casY = getTerrainY(casSp.x - casSp.nx * 36, casSp.y - casSp.ny * 36);
+      casGrp.position.set(casSp.x - casSp.nx * 36, casY, casSp.y - casSp.ny * 36);
+      casGrp.rotation.y = -casSp.angle;
+      const casMain = new THREE.Mesh(new THREE.BoxGeometry(52, 16, 28), casMat);
+      casMain.position.y = 8; casMain.castShadow = true;
+      const casDome1 = new THREE.Mesh(new THREE.SphereGeometry(6.5, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), casDomeMat);
+      casDome1.position.set(-14, 16, 0);
+      const casDome2 = new THREE.Mesh(new THREE.SphereGeometry(6.5, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), casDomeMat);
+      casDome2.position.set(14, 16, 0);
+      const casCenterRoof = new THREE.Mesh(new THREE.BoxGeometry(20, 4.5, 22), casDomeMat);
+      casCenterRoof.position.set(0, 18, 0);
+      casGrp.add(casMain, casDome1, casDome2, casCenterRoof);
+      trackGroup.add(casGrp);
+
+      // Authentic Monte Carlo Belle Epoque & Riviera Balcony Apartment Buildings (~190 buildings)
+      const makeFacadeTex = (wallHex, winHex, balcHex) => {
+        const fc = document.createElement('canvas'); fc.width = 128; fc.height = 256;
+        const fg = fc.getContext('2d'); fg.fillStyle = wallHex; fg.fillRect(0, 0, 128, 256);
+        for (let wy = 14; wy < 240; wy += 24) {
+          for (let wx = 10; wx < 114; wx += 22) {
+            fg.fillStyle = (Math.random() < 0.22) ? '#fef3c7' : winHex;
+            fg.fillRect(wx, wy, 12, 15);
+            fg.fillStyle = 'rgba(255,255,255,0.35)'; fg.fillRect(wx - 1, wy + 15, 14, 2);
+          }
+          fg.fillStyle = balcHex; fg.fillRect(0, wy + 18, 128, 3);
+        }
+        const tex = new THREE.CanvasTexture(fc); tex.encoding = THREE.sRGBEncoding; return tex;
+      };
+      const bldgPal = [
+        ['#f4e8d1', '#1e293b', '#cbd5e1'], ['#e9c46a', '#1e3a5f', '#f8fafc'],
+        ['#e07a5f', '#1e293b', '#f1f5f9'], ['#d97757', '#0f172a', '#e2e8f0'],
+        ['#f8fafc', '#334155', '#94a3b8'], ['#e6ccb2', '#1e293b', '#f8fafc'],
+        ['#d4a373', '#0f172a', '#e2e8f0'], ['#f2cc8f', '#1e3a5f', '#f8fafc']
+      ];
+      const bldgMats = bldgPal.map(([wc, win, bal]) => new THREE.MeshStandardMaterial({ map: makeFacadeTex(wc, win, bal), roughness: 0.72 }));
+      const roofTerracotta = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 });
+      const roofSlate = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
+      for (let bi = 0; bi < 190; bi++) {
+        const bt = (bi / 190 + 0.008) % 1;
+        if (inTRange(bt, 0.938, 0.996)) continue;
+        const sp = getSplinePoint(spline, bt);
+        // Inland side (-1) has dense hillside high-rises; harbour side (+1) only outside harbour bay
+        const tier = bi % 3;
+        const side = (bi % 4 === 3 && bt > 0.08 && bt < 0.45) ? 1 : -1;
+        const dist = barrierOffset + 16 + tier * 24 + (bi % 5) * 7;
+        const bx = sp.x + sp.nx * dist * side, bz = sp.y + sp.ny * dist * side;
+        if (!isClearOfTrack(bx, bz, barrierOffset + 12)) continue;
+        const gy = getTerrainY(bx, bz);
+        if (gy < 1.35) continue;
+        const bw = 16 + (bi % 4) * 5.0, bd = 14 + (bi % 3) * 4.5, bh = 18 + (bi % 6) * 6.8 + tier * 6;
+        const bMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), bldgMats[bi % bldgMats.length]);
+        bMesh.position.set(bx, gy + bh * 0.5 - 1.5, bz);
+        bMesh.rotation.y = -sp.angle;
+        bMesh.castShadow = true; bMesh.receiveShadow = true;
+        const rMesh = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.8, 1.3, bd + 0.8), (bi % 2 === 0) ? roofTerracotta : roofSlate);
+        rMesh.position.set(bx, gy + bh - 1.0, bz); rMesh.rotation.y = -sp.angle;
+        trackGroup.add(bMesh, rMesh);
+      }
+
+      // Port Hercule Quays, Concrete Piers & 24 Luxury Superyachts
+      const pierMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.78 });
+      const yachtHullMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25 });
+      const yachtGlassMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.8, roughness: 0.15 });
+      const yachtDeckMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.7 });
+      for (let pi = 0; pi < 4; pi++) {
+        const px = cx - 95 + pi * 95, pz = cz + 120 + (pi % 2) * 20;
+        if (isClearOfTrack(px, pz, 45) && getTerrainY(px, pz) < 0.8) {
+          const pier = new THREE.Mesh(new THREE.BoxGeometry(8, 1.4, 130), pierMat);
+          pier.position.set(px, 1.25, pz); pier.rotation.y = 0.25;
+          trackGroup.add(pier);
+        }
+      }
+      for (let yi = 0; yi < 24; yi++) {
+        const yx = cx - 120 + (yi % 6) * 68 + Math.random() * 20;
+        const yz = cz + 85 + Math.floor(yi / 6) * 62 + Math.random() * 20;
+        if (!isClearOfTrack(yx, yz, 36) || getTerrainY(yx, yz) > 0.95) continue;
+        const yGrp = new THREE.Group(); yGrp.position.set(yx, 1.0, yz); yGrp.rotation.y = 0.25 + ((yi % 2) ? 0 : Math.PI * 0.5);
+        const yLen = 22 + (yi % 3) * 8;
+        const hull = new THREE.Mesh(new THREE.BoxGeometry(yLen, 2.4, 6.2), yachtHullMat);
+        hull.position.y = 1.0;
+        const deck = new THREE.Mesh(new THREE.BoxGeometry(yLen * 0.92, 0.3, 5.4), yachtDeckMat);
+        deck.position.y = 2.3;
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(yLen * 0.55, 2.5, 4.4), yachtHullMat);
+        cabin.position.set(-1.5, 3.6, 0);
+        const bridge = new THREE.Mesh(new THREE.BoxGeometry(yLen * 0.42, 1.2, 4.6), yachtGlassMat);
+        bridge.position.set(-1.0, 4.0, 0);
+        yGrp.add(hull, deck, cabin, bridge); trackGroup.add(yGrp);
+      }
     } else {
       addGrandstand(0.94, 1, 140, 20, 0.0);
       addGrandstand(0.11, 1, 90, 20, 0.12);
@@ -1660,7 +2003,8 @@
     [0.03, 0.14, 0.27, 0.42, 0.56, 0.71, 0.85, 0.95].forEach(tVal => {
       const fp = getSplinePoint(spline, tVal), tx = fp.x + fp.nx * (barrierOffset + 24), tz = fp.y + fp.ny * (barrierOffset + 24);
       if (!isClearOfTrack(tx, tz, barrierOffset + 12)) return;
-      const tower = new THREE.Group(); tower.position.set(tx, fp.elev, tz); tower.rotation.y = -fp.angle;
+      const fElev = (circuit.id === 'monaco') ? Math.max(1.5, getTerrainY(tx, tz)) : fp.elev;
+      const tower = new THREE.Group(); tower.position.set(tx, fElev, tz); tower.rotation.y = -fp.angle;
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.8, 28, 8), new THREE.MeshStandardMaterial({ color: 0x334155 })); pole.position.y = 14;
       const headMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
       const head = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3.6, 8.5), headMat); head.position.set(0, 28, 0);
@@ -1720,18 +2064,20 @@
       lg.beginPath(); lg.ellipse(0, 0, 7 + Math.random() * 5, 4 + Math.random() * 3, 0, 0, Math.PI * 2); lg.fill(); lg.restore();
     }
     const leafTex = new THREE.CanvasTexture(leafC); leafTex.encoding = THREE.sRGBEncoding;
-    const treeCount = 260, trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.35, 0.65, 4.5, 6), new THREE.MeshStandardMaterial({ color: 0x4a3525 }), treeCount);
+    const treeCount = circuit.id === 'monaco' ? 360 : 260, trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.35, 0.65, 4.5, 6), new THREE.MeshStandardMaterial({ color: 0x4a3525 }), treeCount);
     const canopyA = new THREE.InstancedMesh(new THREE.PlaneGeometry(8.5, 8.5), new THREE.MeshStandardMaterial({ map: leafTex, alphaTest: 0.42, side: THREE.DoubleSide }), treeCount);
     const canopyB = new THREE.InstancedMesh(new THREE.PlaneGeometry(8.5, 8.5), canopyA.material, treeCount);
     const dummy = new THREE.Object3D(); let placed = 0, tries = 0;
-    while (placed < treeCount && tries < 2200) {
+    while (placed < treeCount && tries < 3200) {
       tries++;
       const s = spline.samples[Math.floor(Math.random() * N)], side = Math.random() > 0.5 ? 1 : -1, dist = barrierOffset + 14 + Math.random() * 180;
       const tx = s.x + s.nx * dist * side, tz = s.y + s.ny * dist * side;
       if (!isClearOfTrack(tx, tz, barrierOffset + 10)) continue;
+      const gy = (circuit.id === 'monaco') ? getTerrainY(tx, tz) : 0;
+      if (circuit.id === 'monaco' && gy < 1.4) continue;
       const sc = 0.85 + Math.random() * 1.1, rotY = Math.random() * Math.PI;
-      dummy.position.set(tx, 2.2 * sc, tz); dummy.rotation.set(0, rotY, 0); dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); trunks.setMatrixAt(placed, dummy.matrix);
-      dummy.position.set(tx, 5.8 * sc, tz); dummy.rotation.set(0, rotY, 0); dummy.updateMatrix(); canopyA.setMatrixAt(placed, dummy.matrix);
+      dummy.position.set(tx, gy + 2.2 * sc, tz); dummy.rotation.set(0, rotY, 0); dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); trunks.setMatrixAt(placed, dummy.matrix);
+      dummy.position.set(tx, gy + 5.8 * sc, tz); dummy.rotation.set(0, rotY, 0); dummy.updateMatrix(); canopyA.setMatrixAt(placed, dummy.matrix);
       dummy.rotation.set(0, rotY + Math.PI / 2, 0); dummy.updateMatrix(); canopyB.setMatrixAt(placed, dummy.matrix);
       placed++;
     }
@@ -2615,7 +2961,7 @@
       car.lastSector = secIdx;
     }
 
-    const pSideChk = (state.circuit.id === 'suzuka') ? 1 : -1;
+    const pSideChk = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
     const hwChk = state.circuit.trackWidth * 0.5;
     if (!inTRange(near.t, 0.935, 0.996)) car.pitServicedThisPass = false;
     const manuallyEnteredPit = car.isPlayer && !car.inPit && !car.pitServicedThisPass && car.totalProgress > 0.5 && inTRange(near.t, 0.942, 0.974) && (near.lateral * pSideChk > hwChk + 2.0);
@@ -2640,7 +2986,7 @@
       showBanner(`🔧 ${car.code} ピットイン (${TIRE_COMPOUNDS[car.nextCompound].name})`, 'text-amber-300 border-amber-400/40');
     }
     if (car.inPit) {
-      const pSide = (state.circuit.id === 'suzuka') ? 1 : -1;
+      const pSide = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
       const fastLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 5.6);
       const workLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 11.7);
       const aiBoxT = car.pitBoxT || 0.963;
@@ -2737,7 +3083,7 @@
     const halfW = state.circuit.trackWidth * 0.5, absLat = Math.abs(near.lateral);
     car.onKerb = absLat > halfW - 2.5 && absLat <= halfW + 1.2;
     car.offTrack = absLat > halfW + 1.2;
-    const pSideTL = (state.circuit.id === 'suzuka') ? 1 : -1;
+    const pSideTL = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
     const inPitLaneAreaTL = inTRange(near.t, 0.934, 0.997) && (near.lateral * pSideTL > halfW);
     const all4Off = absLat > halfW + 2.25 && !inPitLaneAreaTL;
     if (car.offTrackCooldown > 0) car.offTrackCooldown = Math.max(0, car.offTrackCooldown - dt);
@@ -2871,7 +3217,7 @@
     const rollingDrag = car.offTrack ? 0.38 : 0.055;
 
     vFwd += (accelForce - brakeForce - dragCoeff * vFwd * Math.abs(vFwd) - rollingDrag * vFwd) * dt;
-    const pSideLimit = (state.circuit.id === 'suzuka') ? 1 : -1;
+    const pSideLimit = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
     const inManualPitLane = !car.crashed && inTRange(near.t, 0.948, 0.987) && (near.lateral * pSideLimit > halfW + 2.6) && (near.lateral * pSideLimit < halfW + 15.8);
     if (inManualPitLane && vFwd > 22.22) vFwd = 22.22;
     // Yellow Flag (180 km/h) & Safety Car (120 km/h) speed limiter + strict No-Overtaking
@@ -2989,7 +3335,7 @@
     const hasVisBarrier = postNear.lateral < 0 ? (curSample.hasBarrierL || sPrev.hasBarrierL || sNext.hasBarrierL) : (curSample.hasBarrierR || sPrev.hasBarrierR || sNext.hasBarrierR);
     const visBarrierOffset = postNear.lateral < 0 ? (curSample.barrierDistL || (halfW + 8.5)) : (curSample.barrierDistR || (halfW + 8.5));
     let effMaxLat = hasVisBarrier ? (visBarrierOffset - 1.25) : (halfW + 26.0);
-    const pSideLat = (state.circuit.id === 'suzuka') ? 1 : -1;
+    const pSideLat = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
     if (inPitSide && postNear.lateral * pSideLat > 0) effMaxLat = halfW + 15.5;
     // Solid Wire-Mesh Pit Wall Fence between main course and pit lane (t=0.948..0.988, offset=halfW+2.2)
     if (inTRange(postNear.t, 0.948, 0.988)) {
@@ -3147,7 +3493,8 @@
       }
     }
     const mergeT = Math.min(1, Math.max(0, (state.raceTime - 1.0) / 3.2));
-    car.aiTargetOffset = (car.baseAiOffset || 0) * (1 - mergeT) + (car.lineBias || 0) * mergeT;
+    const wBiasScale = state.circuit ? Math.min(1, state.circuit.trackWidth / 17.5) : 1.0;
+    car.aiTargetOffset = (car.baseAiOffset || 0) * (1 - mergeT) + (car.lineBias || 0) * wBiasScale * mergeT;
     const lookAhead = 0.0055 + (car.speed / 92) * 0.0065;
     const p1 = getSplinePoint(state.spline, car.trackT + lookAhead), p2 = getSplinePoint(state.spline, car.trackT + lookAhead * 2.2);
     let diff = Math.atan2(p1.y + p1.ny * car.aiTargetOffset - car.y, p1.x + p1.nx * car.aiTargetOffset - car.x) - car.angle;
@@ -3164,7 +3511,8 @@
     const aiGripFactor = Math.max(0.65, Math.min(1.16, aiComp.grip * aiWetMult));
     const rhythm = 1.0 + 0.025 * Math.sin(state.raceTime * 0.18 + (car.paceSeed || 0));
     const cMult = (car.cornerSkill || 1.0) * rhythm * (0.55 + 0.45 * aiGripFactor);
-    let baseTarget = cornerAngle > 0.45 ? 41 * cMult : (cornerAngle > 0.22 ? 69 * cMult : 99 * (0.97 + (car.skill - 0.9) * 0.55) * rhythm);
+    const isMonaco = state.circuit && state.circuit.id === 'monaco';
+    let baseTarget = cornerAngle > 0.68 ? 22 * cMult : (cornerAngle > 0.45 ? (isMonaco ? 31 : 41) * cMult : (cornerAngle > 0.22 ? (isMonaco ? 56 : 69) * cMult : 99 * (0.97 + (car.skill - 0.9) * 0.55) * rhythm));
     if (state.scActive) baseTarget = Math.min(baseTarget, ((state.scCar && state.scCar.speed) ? state.scCar.speed : 34.0) + 8.0); else if (state.flag === 'YELLOW') baseTarget = Math.min(baseTarget, 58.0);
     const speedErr = baseTarget - car.speed;
     const useErs = car.ersBattery > (45 - (car.ersAggro || 0.5) * 25) && cornerAngle < 0.1 && car.speed > 60;
@@ -3523,7 +3871,7 @@
     scShadow.rotation.x = -Math.PI / 2; scShadow.position.y = 0.025;
     scGroup.add(scShadow);
     carMeshesGroup.add(scGroup);
-    const pSide = (state.circuit.id === 'suzuka') ? 1 : -1;
+    const pSide = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
     const parkT = 0.9865;
     const parkLat = pSide * (state.circuit.trackWidth * 0.5 + 14.5);
     const pp = getSplinePoint(state.spline, parkT);
@@ -3571,7 +3919,7 @@
   function updateSafetyCarAndFlags(dt) {
     if (!state.scCar && state.spline && safetyCarTemplate) buildSafetyCarEntity();
     const sc = state.scCar;
-    const pSide = (state.circuit && state.circuit.id === 'suzuka') ? 1 : -1;
+    const pSide = (state.circuit && (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco')) ? 1 : -1;
     const halfW = state.circuit ? state.circuit.trackWidth * 0.5 : 8;
     if (sc && sc.scMode === 'active') {
       state.scTimer -= dt;
@@ -3860,7 +4208,7 @@
     miniCtx.beginPath();
     let pitS = false;
     for (const sp of samples) if (inTRange(sp.t, 0.945, 0.992)) {
-      const mpSide = (state.circuit.id === 'suzuka') ? 1 : -1;
+      const mpSide = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
       const px = (sp.x + sp.nx * mpSide * 14) * scale + ox, py = (sp.y + sp.ny * mpSide * 14) * scale + oy;
       if (!pitS) { miniCtx.moveTo(px, py); pitS = true; } else miniCtx.lineTo(px, py);
     }
