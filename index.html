@@ -633,17 +633,20 @@
   };
 
   const TEAM_LIVERIES = {
-    MCL:   { primary: 0xe64a00, secondary: 0x151820, accent: 0x0ea5e9, trim: 0xe64a00, fin: 0xe64a00, carbon: 0x111318, halo: 0xe64a00, stripe1: 0x0ea5e9, stripe2: 0x111318 },
-    FER:   { primary: 0xdc2626, secondary: 0xdc2626, accent: 0xfacc15, trim: 0xfacc15, fin: 0xdc2626, carbon: 0x101216, halo: 0xdc2626, stripe1: 0xfacc15, stripe2: 0xffffff },
-    RBR:   { primary: 0x132356, secondary: 0x0a0e1a, accent: 0xdc2626, trim: 0xfacc15, fin: 0xdc2626, carbon: 0x090b12, halo: 0x132356, stripe1: 0xdc2626, stripe2: 0xfacc15 },
-    MER:   { primary: 0xb8c2cc, secondary: 0x0f131a, accent: 0x14b8a6, trim: 0x14b8a6, fin: 0x0f131a, carbon: 0x0d1016, halo: 0x14b8a6, stripe1: 0x14b8a6, stripe2: 0x38bdf8 },
-    AMR:   { primary: 0x065f46, secondary: 0x064e3b, accent: 0x84cc16, trim: 0x84cc16, fin: 0x065f46, carbon: 0x0c1015, halo: 0x065f46, stripe1: 0x84cc16, stripe2: 0xfef08a },
-    ALP:   { primary: 0x1d4ed8, secondary: 0xec4899, accent: 0xec4899, trim: 0x38bdf8, fin: 0xec4899, carbon: 0x111318, halo: 0xec4899, stripe1: 0xec4899, stripe2: 0x38bdf8 },
-    WIL:   { primary: 0x1e40af, secondary: 0x0f172a, accent: 0x38bdf8, trim: 0xd97706, fin: 0x1e40af, carbon: 0x0d1322, halo: 0x1e40af, stripe1: 0x38bdf8, stripe2: 0xd97706 },
-    VCARB: { primary: 0xf1f5f9, secondary: 0x1e3a8a, accent: 0x2563eb, trim: 0xef4444, fin: 0x2563eb, carbon: 0x0f172a, halo: 0x2563eb, stripe1: 0x2563eb, stripe2: 0xef4444 },
-    HAA:   { primary: 0xe2e8f0, secondary: 0x111318, accent: 0xdc2626, trim: 0xdc2626, fin: 0x111318, carbon: 0x0d0f14, halo: 0x111318, stripe1: 0xdc2626, stripe2: 0x0f172a },
-    SAU:   { primary: 0x22c55e, secondary: 0x090b0f, accent: 0x22c55e, trim: 0xffffff, fin: 0x090b0f, carbon: 0x07090d, halo: 0x22c55e, stripe1: 0x22c55e, stripe2: 0xffffff }
+    MCL:   { primary: 0xc93b00, secondary: 0x0e1016, accent: 0x0284c7, trim: 0xc93b00, fin: 0xc93b00, carbon: 0x090a0e, halo: 0xc93b00, stripe1: 0x0284c7, stripe2: 0x0a0c10 },
+    FER:   { primary: 0xb91c1c, secondary: 0x991b1b, accent: 0xeab308, trim: 0xeab308, fin: 0xb91c1c, carbon: 0x090a0e, halo: 0xb91c1c, stripe1: 0xeab308, stripe2: 0xe2e8f0 },
+    RBR:   { primary: 0x0d1b4a, secondary: 0x070a14, accent: 0xb91c1c, trim: 0xeab308, fin: 0xb91c1c, carbon: 0x07090e, halo: 0x0d1b4a, stripe1: 0xdc2626, stripe2: 0xeab308 },
+    MER:   { primary: 0x7b8794, secondary: 0x0b0e14, accent: 0x0d9488, trim: 0x0d9488, fin: 0x0b0e14, carbon: 0x080a0e, halo: 0x0d9488, stripe1: 0x0d9488, stripe2: 0x0284c7 },
+    AMR:   { primary: 0x044c38, secondary: 0x033b2b, accent: 0x65a30d, trim: 0x65a30d, fin: 0x044c38, carbon: 0x080a0e, halo: 0x044c38, stripe1: 0x84cc16, stripe2: 0xfde047 },
+    ALP:   { primary: 0x1638a8, secondary: 0xc0266e, accent: 0xdb2777, trim: 0x0284c7, fin: 0xc0266e, carbon: 0x090a0e, halo: 0xc0266e, stripe1: 0xdb2777, stripe2: 0x0284c7 },
+    WIL:   { primary: 0x172e82, secondary: 0x0a1020, accent: 0x0284c7, trim: 0xb45309, fin: 0x172e82, carbon: 0x080b14, halo: 0x172e82, stripe1: 0x0284c7, stripe2: 0xd97706 },
+    VCARB: { primary: 0xb8c4d4, secondary: 0x142866, accent: 0x1d4ed8, trim: 0xdc2626, fin: 0x1d4ed8, carbon: 0x090d18, halo: 0x1d4ed8, stripe1: 0x1d4ed8, stripe2: 0xdc2626 },
+    HAA:   { primary: 0xa3adb8, secondary: 0x0c0e13, accent: 0xb91c1c, trim: 0xb91c1c, fin: 0x0c0e13, carbon: 0x08090d, halo: 0x0c0e13, stripe1: 0xdc2626, stripe2: 0x0a0d14 },
+    SAU:   { primary: 0x16a34a, secondary: 0x07090d, accent: 0x16a34a, trim: 0xe2e8f0, fin: 0x07090d, carbon: 0x06080b, halo: 0x16a34a, stripe1: 0x16a34a, stripe2: 0xe2e8f0 }
   };
+  const TEAM_PIT_ORDER = ['MCL', 'FER', 'RBR', 'MER', 'AMR', 'ALP', 'WIL', 'VCARB', 'HAA', 'SAU'];
+  const PIT_BAY_SLOTS = [0.9515, 0.955, 0.9585, 0.962, 0.965, 0.9685, 0.972, 0.9755, 0.979, 0.9825];
+  const TEAM_PIT_SLOTS = Object.fromEntries(TEAM_PIT_ORDER.map((k, i) => [k, PIT_BAY_SLOTS[i]]));
 
   const AI_TEAMS = [
     { code: 'VER', name: 'M. Verstappen', livery: 'RBR', color: '#132356', accentHex: 0xdc2626, skill: 0.998, corner: 1.02, line: -0.35, ersRate: 0.8 },
@@ -1360,7 +1363,7 @@
       if (s.t < 0.948) blend = Math.max(0, (s.t - 0.934) / (0.948 - 0.934));
       else if (s.t > 0.987) blend = Math.max(0, (0.997 - s.t) / (0.997 - 0.987));
       const inOff = pSide * (hwPit * (1 - 0.1 * blend) + 3.0 * blend);
-      const outOff = pSide * (hwPit + 14.5 * blend);
+      const outOff = pSide * (hwPit + 15.2 * blend);
       pitPos.push(s.x + s.nx * inOff, s.elev + 0.015, s.y + s.ny * inOff, s.x + s.nx * outOff, s.elev + 0.015, s.y + s.ny * outOff);
       pitUvs.push(0, pCount * 0.15, 1, pCount * 0.15);
       if (i < pitEndI) { const b = pCount * 2; pitIdx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
@@ -1401,125 +1404,192 @@
     pwGeo.setIndex(pwIdx); pwGeo.computeVertexNormals();
     trackGroup.add(new THREE.Mesh(pwGeo, new THREE.MeshStandardMaterial({ map: fenceTex, transparent: true, alphaTest: 0.18, roughness: 0.5, side: THREE.DoubleSide })));
 
-    // Working / Pit Box Lane apron (hwPit+8.0 .. hwPit+14.5) + White Lane Divider Line (hwPit+8.0)
+    // 2-Lane Pit: Fast Lane (hwPit+3.0..8.2) + Bright Lane Divider (hwPit+8.2) + Lighter Concrete Working Lane (hwPit+8.2..15.2)
     const workPos = [], workIdx = [], divPos = [], divIdx = [];
     const wkStart = Math.floor(0.946 * N), wkEnd = Math.floor(0.989 * N);
     let wkC = 0;
     for (let i = wkStart; i <= wkEnd; i++) {
       const s = spline.samples[i % N];
-      const wIn = pSide * (hwPit + 8.0), wOut = pSide * (hwPit + 14.5);
-      workPos.push(s.x + s.nx * wIn, s.elev + 0.020, s.y + s.ny * wIn, s.x + s.nx * wOut, s.elev + 0.020, s.y + s.ny * wOut);
-      const dIn = pSide * (hwPit + 7.88), dOut = pSide * (hwPit + 8.12);
-      divPos.push(s.x + s.nx * dIn, s.elev + 0.026, s.y + s.ny * dIn, s.x + s.nx * dOut, s.elev + 0.026, s.y + s.ny * dOut);
+      const wIn = pSide * (hwPit + 8.2), wOut = pSide * (hwPit + 15.2);
+      workPos.push(s.x + s.nx * wIn, s.elev + 0.022, s.y + s.ny * wIn, s.x + s.nx * wOut, s.elev + 0.022, s.y + s.ny * wOut);
+      const dIn = pSide * (hwPit + 8.02), dOut = pSide * (hwPit + 8.38);
+      divPos.push(s.x + s.nx * dIn, s.elev + 0.030, s.y + s.ny * dIn, s.x + s.nx * dOut, s.elev + 0.030, s.y + s.ny * dOut);
       if (i < wkEnd) { const b = wkC * 2; workIdx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); divIdx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
       wkC++;
     }
     const workGeo = new THREE.BufferGeometry();
     workGeo.setAttribute('position', new THREE.Float32BufferAttribute(workPos, 3));
     workGeo.setIndex(workIdx); workGeo.computeVertexNormals();
-    trackGroup.add(new THREE.Mesh(workGeo, new THREE.MeshStandardMaterial({ color: 0x262c38, roughness: 0.72, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })));
+    trackGroup.add(new THREE.Mesh(workGeo, new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.68, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })));
     const divGeo = new THREE.BufferGeometry();
     divGeo.setAttribute('position', new THREE.Float32BufferAttribute(divPos, 3));
     divGeo.setIndex(divIdx);
-    trackGroup.add(new THREE.Mesh(divGeo, new THREE.MeshBasicMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })));
+    trackGroup.add(new THREE.Mesh(divGeo, new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })));
 
     // White Pit Entry (t=0.948) and Pit Exit (t=0.987) speed-limit lines spanning both lanes
     [0.948, 0.987].forEach((lt) => {
       const lp = getSplinePoint(spline, lt);
-      const lineGeo = new THREE.PlaneGeometry(0.55, 11.6);
+      const lineGeo = new THREE.PlaneGeometry(0.55, 12.2);
       const lineMesh = new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide }));
       lineMesh.rotation.x = -Math.PI / 2;
       lineMesh.rotation.z = -lp.angle;
-      lineMesh.position.set(lp.x + lp.nx * pSide * (hwPit + 8.75), lp.elev + 0.032, lp.y + lp.ny * pSide * (hwPit + 8.75));
+      lineMesh.position.set(lp.x + lp.nx * pSide * (hwPit + 9.1), lp.elev + 0.034, lp.y + lp.ny * pSide * (hwPit + 9.1));
       trackGroup.add(lineMesh);
     });
 
-    // AI Pit Boxes in Working Lane
-    [0.954, 0.9585, 0.963, 0.973, 0.9775, 0.982].forEach((bt) => {
-      const bp = getSplinePoint(spline, bt);
-      const aiBox = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 5.2), new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.24, side: THREE.DoubleSide }));
-      aiBox.rotation.x = -Math.PI / 2; aiBox.rotation.z = -bp.angle;
-      aiBox.position.set(bp.x + bp.nx * pSide * (hwPit + 11.2), bp.elev + 0.028, bp.y + bp.ny * pSide * (hwPit + 11.2));
-      trackGroup.add(aiBox);
+    const makePitBoxTex = (borderCol, fillCol, labelText, textCol) => {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256;
+      const g = cv.getContext('2d');
+      g.clearRect(0, 0, 512, 256);
+      if (fillCol) { g.fillStyle = fillCol; g.fillRect(10, 10, 492, 236); }
+      g.strokeStyle = borderCol; g.lineWidth = 18;
+      g.strokeRect(12, 12, 488, 232);
+      // Front stop line bar
+      g.fillStyle = borderCol; g.fillRect(458, 14, 24, 228);
+      if (labelText) {
+        g.fillStyle = textCol || borderCol;
+        g.font = '900 62px Inter, sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(labelText, 245, 130);
+      }
+      const tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    };
+    // Transverse white bay divider lines separating all 10 team pit areas in the Working Lane
+    [0.9497, 0.9532, 0.9567, 0.9602, 0.9635, 0.9667, 0.9702, 0.9737, 0.9772, 0.9807, 0.9842].forEach((dtBay) => {
+      const dp = getSplinePoint(spline, dtBay);
+      const divBar = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 6.8), new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, depthWrite: false }));
+      divBar.rotation.x = -Math.PI / 2; divBar.rotation.z = -dp.angle;
+      divBar.position.set(dp.x + dp.nx * pSide * (hwPit + 11.7), dp.elev + 0.048, dp.y + dp.ny * pSide * (hwPit + 11.7));
+      trackGroup.add(divBar);
     });
 
-    const pitBoxPt = getSplinePoint(spline, 0.968);
-    const pitBoxPad = new THREE.Mesh(new THREE.PlaneGeometry(14, 5.6), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.48, side: THREE.DoubleSide }));
-    pitBoxPad.rotation.x = -Math.PI / 2; pitBoxPad.rotation.z = -pitBoxPt.angle;
-    pitBoxPad.position.set(pitBoxPt.x + pitBoxPt.nx * pSide * (hwPit + 11.2), pitBoxPt.elev + 0.03, pitBoxPt.y + pitBoxPt.ny * pSide * (hwPit + 11.2));
-    trackGroup.add(pitBoxPad);
-
-    // Authentic Suzuka-style Pit Building (white architectural panels, numbered bays, upper Paddock glass & Control Tower)
-    const garageGroup = new THREE.Group();
-    garageGroup.position.set(pitBoxPt.x + pitBoxPt.nx * pSide * (hwPit + 23.0), pitBoxPt.elev, pitBoxPt.y + pitBoxPt.ny * pSide * (hwPit + 23.0));
-    garageGroup.rotation.y = -pitBoxPt.angle + (pSide > 0 ? Math.PI : 0);
-    const panelWhiteMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 });
-    const panelGreyMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 });
-    const bayDarkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
-    const glassMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, metalness: 0.78, roughness: 0.16 });
-
-    const entrySign = pSide > 0 ? 1 : -1;
-    const makeChamferBox = (halfLen, zBack, zFront, height, cutLen, cutDepth) => {
-      const sh = new THREE.Shape();
-      if (entrySign > 0) {
-        sh.moveTo(-halfLen, -zBack);
-        sh.lineTo(halfLen, -zBack);
-        sh.lineTo(halfLen, -(zFront - cutDepth));
-        sh.lineTo(halfLen - cutLen, -zFront);
-        sh.lineTo(-halfLen, -zFront);
-      } else {
-        sh.moveTo(-halfLen, -zBack);
-        sh.lineTo(halfLen, -zBack);
-        sh.lineTo(halfLen, -zFront);
-        sh.lineTo(-halfLen + cutLen, -zFront);
-        sh.lineTo(-halfLen, -(zFront - cutDepth));
-      }
-      sh.closePath();
-      const geo = new THREE.ExtrudeGeometry(sh, { depth: height, bevelEnabled: false });
-      geo.rotateX(-Math.PI / 2);
-      return geo;
+    // 10 Team Pit Boxes in Working Lane; player's team box glows in its own team color with 'PIT BOX'!
+    const teamBayCols = { MCL: '#e64a00', FER: '#dc2626', RBR: '#38bdf8', MER: '#14b8a6', AMR: '#10b981', ALP: '#ec4899', WIL: '#2563eb', VCARB: '#6366f1', HAA: '#cbd5e1', SAU: '#22c55e' };
+    const gantryPostMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.35 });
+    const hexToRgba = (hex, a) => {
+      const h = hex.replace('#', '');
+      return `rgba(${parseInt(h.slice(0,2),16)},${parseInt(h.slice(2,4),16)},${parseInt(h.slice(4,6),16)},${a})`;
     };
-    const garBody = new THREE.Mesh(makeChamferBox(66, -5.5, 5.5, 9.6, 28, 7.5), panelWhiteMat);
-    garBody.castShadow = true; garBody.receiveShadow = true;
-    const garFascia = new THREE.Mesh(makeChamferBox(66.5, -5.55, 6.05, 1.3, 28.5, 7.8), panelGreyMat);
-    garFascia.position.y = 3.75;
-    const garTerrace = new THREE.Mesh(makeChamferBox(67, -5.85, 7.65, 0.45, 29.5, 8.8), panelWhiteMat);
-    garTerrace.position.y = 5.08;
-    const garGlass = new THREE.Mesh(new THREE.BoxGeometry(96, 3.1, 0.5), glassMat);
-    garGlass.position.set(-entrySign * 14, 7.1, 5.35);
-    const garRoof = new THREE.Mesh(makeChamferBox(68, -6.0, 8.2, 0.7, 30, 9.2), panelWhiteMat);
-    garRoof.position.y = 9.45;
-    const garRoofTrim = new THREE.Mesh(makeChamferBox(68.1, -6.05, 8.25, 0.28, 30.1, 9.25), new THREE.MeshBasicMaterial({ color: 0xe10600 }));
-    garRoofTrim.position.y = 9.36;
-    const towerX = -entrySign * 75;
-    const towerBase = new THREE.Mesh(new THREE.BoxGeometry(13, 22, 11), panelWhiteMat);
-    towerBase.position.set(towerX, 11.0, -1.0); towerBase.castShadow = true;
-    const towerGlass = new THREE.Mesh(new THREE.BoxGeometry(13.3, 4.2, 11.3), glassMat);
-    towerGlass.position.set(towerX, 18.5, -1.0);
-    const towerRed = new THREE.Mesh(new THREE.BoxGeometry(13.5, 0.9, 11.5), new THREE.MeshBasicMaterial({ color: 0xe10600 }));
-    towerRed.position.set(towerX, 21.8, -1.0);
-    garageGroup.add(garBody, garFascia, garTerrace, garGlass, garRoof, garRoofTrim, towerBase, towerGlass, towerRed);
+    state.pitBayObjects = {};
+    TEAM_PIT_ORDER.forEach((tk, bi) => {
+      const bt = PIT_BAY_SLOTS[bi];
+      const bp = getSplinePoint(spline, bt);
+      const bCol = teamBayCols[tk] || '#94a3b8';
+      const normalTex = makePitBoxTex(bCol, 'rgba(255,255,255,0.08)', tk, '#e2e8f0');
+      const activeTex = makePitBoxTex(bCol, hexToRgba(bCol, 0.32), 'PIT BOX', '#ffffff');
+      const boxMat = new THREE.MeshBasicMaterial({ map: normalTex, transparent: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, depthWrite: false });
+      const boxMesh = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 5.6), boxMat);
+      boxMesh.rotation.x = -Math.PI / 2; boxMesh.rotation.z = -bp.angle;
+      boxMesh.position.set(bp.x + bp.nx * pSide * (hwPit + 11.7), bp.elev + 0.055, bp.y + bp.ny * pSide * (hwPit + 11.7));
+      trackGroup.add(boxMesh);
+      const gPost = new THREE.Group();
+      gPost.position.set(bp.x + bp.nx * pSide * (hwPit + 15.6), bp.elev, bp.y + bp.ny * pSide * (hwPit + 15.6));
+      gPost.rotation.y = -bp.angle;
+      const postMesh = new THREE.Mesh(new THREE.BoxGeometry(0.30, 3.8, 0.30), gantryPostMat);
+      postMesh.position.y = 1.9;
+      const boomMat = new THREE.MeshStandardMaterial({ color: bCol, roughness: 0.35 });
+      const boomMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 3.8), boomMat);
+      boomMesh.position.set(0, 3.65, -pSide * 1.9);
+      gPost.add(postMesh, boomMesh);
+      trackGroup.add(gPost);
+      state.pitBayObjects[tk] = { boxMat, boomMat, normalTex, activeTex, normalCol: bCol };
+    });
+    window.updatePitBoxHighlight = (activeTeam) => {
+      if (!state.pitBayObjects) return;
+      for (const [tk, obj] of Object.entries(state.pitBayObjects)) {
+        const isPlayerTeam = (tk === (activeTeam || config.livery || 'MCL'));
+        obj.boxMat.map = isPlayerTeam ? obj.activeTex : obj.normalTex;
+        obj.boxMat.needsUpdate = true;
+        obj.boomMat.emissive.set(isPlayerTeam ? obj.normalCol : '#000000');
+        obj.boomMat.emissiveIntensity = isPlayerTeam ? 0.45 : 0;
+      }
+    };
+    window.updatePitBoxHighlight(config.livery);
 
-    const teamCols = [0xff8000, 0x1e40af, 0xdc2626, 0x06b6d4, 0x10b981, 0xf97316, 0x3b82f6, 0xe11d48, 0x84cc16, 0xa855f7];
-    for (let bi = 0; bi < 10; bi++) {
-      const bx = -54 + bi * 12.0;
-      if (bx * entrySign > 34) continue;
-      const bayOpen = new THREE.Mesh(new THREE.BoxGeometry(9.6, 3.6, 0.5), bayDarkMat);
-      bayOpen.position.set(bx, 1.85, 5.38);
-      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.2, 0.7), panelWhiteMat);
-      pillar.position.set(bx - 5.4, 2.1, 5.55);
-      // Numbered Pit Box Sign (1..10)
-      const nc = document.createElement('canvas'); nc.width = 64; nc.height = 64;
-      const ng = nc.getContext('2d'); ng.fillStyle = '#0f172a'; ng.fillRect(0, 0, 64, 64);
-      ng.fillStyle = '#ffffff'; ng.font = '900 36px Inter, sans-serif'; ng.textAlign = 'center'; ng.textBaseline = 'middle';
-      ng.fillText(String(bi + 1), 32, 34);
-      const numSign = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.0), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(nc) }));
-      numSign.position.set(bx, 4.4, 6.12);
-      const bayBar = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.28, 0.2), new THREE.MeshBasicMaterial({ color: teamCols[bi % teamCols.length] }));
-      bayBar.position.set(bx, 3.7, 5.65);
-      garageGroup.add(bayOpen, pillar, numSign, bayBar);
-    }
-    trackGroup.add(garageGroup);
+    // Curved Suzuka-style Pit Building following the exact pit lane curve, with matching team garage colors!
+    const panelWhiteMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45, side: THREE.DoubleSide });
+    const panelGreyMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5, side: THREE.DoubleSide });
+    const bayDarkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x1e3a5f, metalness: 0.78, roughness: 0.16, side: THREE.DoubleSide });
+    const buildCurvedPrism = (tA, tB, latIn, latOut, yBot, yTop, mat, castSh = false) => {
+      const iA = Math.floor(tA * N), iB = Math.floor(tB * N);
+      const pos = [], idx = [];
+      let c = 0;
+      for (let i = iA; i <= iB; i++) {
+        const s = spline.samples[i % N];
+        const oIn = pSide * latIn, oOut = pSide * latOut;
+        const x0 = s.x + s.nx * oIn, z0 = s.y + s.ny * oIn;
+        const x1 = s.x + s.nx * oOut, z1 = s.y + s.ny * oOut;
+        const yb = s.elev + yBot, yt = s.elev + yTop;
+        pos.push(x0, yb, z0, x0, yt, z0, x1, yt, z1, x1, yb, z1);
+        if (i < iB) {
+          const a = c * 4, b = (c + 1) * 4;
+          idx.push(a, a + 1, b, a + 1, b + 1, b);
+          idx.push(a + 1, a + 2, b + 1, a + 2, b + 2, b + 1);
+          idx.push(a + 2, a + 3, b + 2, a + 3, b + 3, b + 2);
+        }
+        c++;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setIndex(idx); geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, mat);
+      if (castSh) { m.castShadow = true; m.receiveShadow = true; }
+      return m;
+    };
+    trackGroup.add(
+      buildCurvedPrism(0.9478, 0.9866, hwPit + 18.5, hwPit + 29.5, 0.0, 9.8, panelWhiteMat, true),
+      buildCurvedPrism(0.9476, 0.9868, hwPit + 17.9, hwPit + 29.6, 3.75, 5.05, panelGreyMat),
+      buildCurvedPrism(0.9476, 0.9868, hwPit + 16.5, hwPit + 29.8, 5.08, 5.53, panelWhiteMat),
+      buildCurvedPrism(0.9486, 0.9858, hwPit + 18.2, hwPit + 18.7, 5.55, 8.75, glassMat),
+      buildCurvedPrism(0.9474, 0.9870, hwPit + 15.9, hwPit + 30.0, 9.65, 10.35, panelWhiteMat),
+      buildCurvedPrism(0.9473, 0.9871, hwPit + 15.8, hwPit + 30.1, 9.45, 9.75, new THREE.MeshBasicMaterial({ color: 0xe10600, side: THREE.DoubleSide }))
+    );
+    // Control Tower at the pit-exit end of the curved building
+    const towerPt = getSplinePoint(spline, 0.9875);
+    const towerGrp = new THREE.Group();
+    towerGrp.position.set(towerPt.x + towerPt.nx * pSide * (hwPit + 24.5), towerPt.elev, towerPt.y + towerPt.ny * pSide * (hwPit + 24.5));
+    towerGrp.rotation.y = -towerPt.angle + (pSide > 0 ? Math.PI : 0);
+    const towerBase = new THREE.Mesh(new THREE.BoxGeometry(13.5, 23, 11.5), panelWhiteMat);
+    towerBase.position.set(0, 11.5, 0); towerBase.castShadow = true;
+    const towerGlass = new THREE.Mesh(new THREE.BoxGeometry(13.8, 4.4, 11.8), glassMat);
+    towerGlass.position.set(0, 19.2, 0);
+    const towerRed = new THREE.Mesh(new THREE.BoxGeometry(14.0, 0.9, 12.0), new THREE.MeshBasicMaterial({ color: 0xe10600 }));
+    towerRed.position.set(0, 22.6, 0);
+    towerGrp.add(towerBase, towerGlass, towerRed);
+    trackGroup.add(towerGrp);
+
+    // 10 Team Garage Rooms aligned 1-to-1 behind each team's pit box + 2 FIA/Paddock end rooms
+    const allGarBays = [
+      { t: 0.9486, label: 'FIA', col: '#64748b' },
+      ...TEAM_PIT_ORDER.map((tk, i) => ({ t: PIT_BAY_SLOTS[i], label: tk, col: teamBayCols[tk] || '#94a3b8' })),
+      { t: 0.9854, label: 'SCR', col: '#eab308' }
+    ];
+    allGarBays.forEach((gb) => {
+      const bp = getSplinePoint(spline, gb.t);
+      const bayGrp = new THREE.Group();
+      bayGrp.position.set(bp.x + bp.nx * pSide * (hwPit + 18.45), bp.elev, bp.y + bp.ny * pSide * (hwPit + 18.45));
+      bayGrp.rotation.y = -bp.angle + (pSide > 0 ? Math.PI : 0);
+      const bayOpen = new THREE.Mesh(new THREE.BoxGeometry(13.8, 3.6, 0.55), bayDarkMat);
+      bayOpen.position.set(0, 1.85, 0);
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.3, 4.2, 0.8), panelWhiteMat);
+      pillar.position.set(-8.2, 2.1, 0.15);
+      const upperMullion = new THREE.Mesh(new THREE.BoxGeometry(0.65, 3.4, 0.75), panelWhiteMat);
+      upperMullion.position.set(-8.2, 7.15, 0.05);
+      const nc = document.createElement('canvas'); nc.width = 128; nc.height = 64;
+      const ng = nc.getContext('2d'); ng.fillStyle = '#0f172a'; ng.fillRect(0, 0, 128, 64);
+      ng.fillStyle = gb.col; ng.fillRect(0, 0, 128, 10);
+      ng.fillStyle = '#ffffff'; ng.font = '900 32px Inter, sans-serif'; ng.textAlign = 'center'; ng.textBaseline = 'middle';
+      ng.fillText(gb.label, 64, 38);
+      const numSign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(nc) }));
+      numSign.position.set(0, 4.4, 0.72);
+      const bayBar = new THREE.Mesh(new THREE.BoxGeometry(13.8, 0.36, 0.32), new THREE.MeshBasicMaterial({ color: gb.col }));
+      bayBar.position.set(0, 3.7, 0.25);
+      bayGrp.add(bayOpen, pillar, upperMullion, numSign, bayBar);
+      trackGroup.add(bayGrp);
+    });
 
     const crowdC = document.createElement('canvas'); crowdC.width = 256; crowdC.height = 128;
     const cg = crowdC.getContext('2d'); cg.fillStyle = '#334155'; cg.fillRect(0, 0, 256, 128);
@@ -1834,7 +1904,7 @@
               obj.frustumCulled = false;
               if (obj.material) {
                 obj.material.side = THREE.DoubleSide;
-                obj.material.envMapIntensity = 1.65;
+                obj.material.envMapIntensity = 0.55;
               }
             }
           });
@@ -1989,23 +2059,31 @@
           const liv = TEAM_LIVERIES[car.livery] || TEAM_LIVERIES.MCL;
           const cm = obj.material.clone();
           if (obj.material.name === 'Anthracite_Carbon_Fiber') {
-            if (obj.name === 'Airbox_Intake_TCam' || obj.name === 'Shark_Fin') cm.color.setHex(liv.fin);
-            else cm.color.setHex(liv.carbon);
+            if (obj.name === 'Airbox_Intake_TCam' || obj.name === 'Shark_Fin') {
+              cm.color.setHex(liv.fin);
+              cm.metalness = 0.16; cm.roughness = 0.34; cm.envMapIntensity = 0.55;
+            } else if (obj.name === 'Floor_and_Diffuser' || obj.name === 'Rear_Crash_Structure' || obj.name === 'Rear_Wing_Active_Flap_Lower') {
+              cm.color.setHex(0x040507);
+              cm.metalness = 0.04; cm.roughness = 0.88; cm.envMapIntensity = 0.08;
+            } else {
+              cm.color.setHex(liv.carbon);
+              cm.metalness = 0.08; cm.roughness = 0.68; cm.envMapIntensity = 0.22;
+            }
           } else {
             if (obj.name === 'Sidepods_Papaya') cm.color.setHex(liv.secondary);
             else if (obj.name === 'Front_Wing_Active_Flap_Papaya' || obj.name === 'Rear_Wing_Active_Flap_Upper') cm.color.setHex(liv.accent);
             else if (obj.name === 'Front_Wing_Endplate_Papaya' || obj.name === 'Bargeboards_Papaya_Trim' || obj.name === 'Wing_Mirrors_Papaya' || (obj.name && obj.name.startsWith('Brake_Caliper_'))) cm.color.setHex(liv.trim);
             else cm.color.setHex(liv.primary);
+            cm.metalness = 0.18; cm.roughness = 0.32; cm.envMapIntensity = 0.55;
           }
-          cm.metalness = 0.34; cm.roughness = 0.24;
           obj.material = cm;
         }
       });
 
       // Multi-color 3D Livery Stripes (Nose twin stripes, Sidepod shoulder chevrons, & Rear Wing endplate stripes)
       const liv = TEAM_LIVERIES[car.livery] || TEAM_LIVERIES.MCL;
-      const st1Mat = new THREE.MeshStandardMaterial({ color: liv.stripe1, metalness: 0.3, roughness: 0.25 });
-      const st2Mat = new THREE.MeshStandardMaterial({ color: liv.stripe2, metalness: 0.3, roughness: 0.25 });
+      const st1Mat = new THREE.MeshStandardMaterial({ color: liv.stripe1, metalness: 0.16, roughness: 0.32, envMapIntensity: 0.55 });
+      const st2Mat = new THREE.MeshStandardMaterial({ color: liv.stripe2, metalness: 0.16, roughness: 0.32, envMapIntensity: 0.55 });
       for (const sx of [-1, 1]) {
         const noseLine = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.014, 1.05), st1Mat);
         noseLine.position.set(sx * 0.065, 0.345, 1.72);
@@ -2026,7 +2104,7 @@
       modelRoot.add(noseTip, finAccent);
 
       // Seamless Streamlined F1 Halo with Team Accent
-      const haloMat = new THREE.MeshStandardMaterial({ color: liv.halo, metalness: 0.34, roughness: 0.24 });
+      const haloMat = new THREE.MeshStandardMaterial({ color: liv.halo, metalness: 0.18, roughness: 0.32, envMapIntensity: 0.55 });
       const haloArchPts = [
         new THREE.Vector3(-0.295, 0.52, 0.22),
         new THREE.Vector3(-0.320, 0.62, 0.44),
@@ -2318,7 +2396,7 @@
       gear: 1, rpmRatio: 0.2, onKerb: false, offTrack: false,
       suspHeave: 0, suspVel: 0, suspRoll: 0, suspPitch: 0, impactTimer: 0,
       punctured: false, puncturedWheels: [false, false, false, false], punctureSide: 0,
-      wrongWay: false, wrongWayTimer: 0, penaltySec: 0, penaltyServeMode: 'post', penaltyChoiceTimer: 0, pitPenaltyRemaining: 0, offTrackActive: false, offTrackCooldown: 0, giveBackTimer: 0, offTrackRankBefore: 99, scOvertakeCooldown: 0, wasBehindSc: false, damage: 0, pitStops: 0, pitBoxT: [0.954, 0.9585, 0.963, 0.973, 0.9775, 0.982][(opts.code ? opts.code.charCodeAt(0) : 0) % 6], boxRequested: false, inPit: false, pitTimer: 0, nextCompound: opts.compound || 'MEDIUM',
+      wrongWay: false, wrongWayTimer: 0, penaltySec: 0, penaltyServeMode: 'post', penaltyChoiceTimer: 0, pitPenaltyRemaining: 0, offTrackActive: false, offTrackCooldown: 0, giveBackTimer: 0, offTrackRankBefore: 99, scOvertakeCooldown: 0, wasBehindSc: false, damage: 0, pitStops: 0, pitBoxT: TEAM_PIT_SLOTS[opts.livery] || 0.9685, boxRequested: false, inPit: false, pitTimer: 0, nextCompound: opts.compound || 'MEDIUM',
       finished: false, finishTime: 0, baseAiOffset: opts.gridSide * 2.2, aiTargetOffset: opts.gridSide * 2.2, meshData: null
     };
     car.meshData = create3DF1Car(car);
@@ -2380,6 +2458,7 @@
     const dryStyles = ['CLEAR', 'THIN_ONLY', 'PARTLY_CLOUDY', 'MANY_CLOUDS'];
     state.drySkyStyle = dryStyles[Math.floor(Math.random() * dryStyles.length)];
 
+    if (window.updatePitBoxHighlight) window.updatePitBoxHighlight(config.livery);
     const cars = [];
     if (config.mode === 'race') {
       const gridTotal = AI_TEAMS.length + 1;
@@ -2545,9 +2624,10 @@
       const pp = document.getElementById('pitPrompt');
       if (pp) pp.classList.remove('hidden');
       const pm = document.getElementById('pitStatusMsg');
-      if (pm) pm.textContent = 'ピット進入 — 作業レーンの黄色い枠でタイヤ交換します';
+      if (pm) pm.textContent = `ピット進入 — ${car.livery || '自チーム'}のPIT BOXで自動タイヤ交換`;
     }
-    const inYellowBox = car.isPlayer && !car.inPit && !car.pitServicedThisPass && car.totalProgress > 0.5 && inTRange(near.t, 0.9650, 0.9715) && (near.lateral * pSideChk > hwChk + 7.8);
+    const pBoxT = car.pitBoxT || 0.9685;
+    const inYellowBox = car.isPlayer && !car.inPit && !car.pitServicedThisPass && car.totalProgress > 0.5 && inTRange(near.t, pBoxT - 0.0022, pBoxT + 0.0022) && (near.lateral * pSideChk > hwChk + 7.2);
     if (inYellowBox) {
       car.inPit = true; car.pitPhase = 'service'; car.pitTimer = 2.2; car.boxRequested = false;
       car.pitPenaltyRemaining = (car.penaltyServeMode === 'pit' && car.penaltySec > 0) ? car.penaltySec : 0;
@@ -2556,51 +2636,56 @@
     }
     if (!car.isPlayer && car.boxRequested && !car.inPit && !car.pitServicedThisPass && car.totalProgress > 0.6 && inTRange(near.t, 0.935, 0.955)) {
       car.inPit = true; car.pitPhase = 'ai_entry'; car.pitTimer = 2.2; car.boxRequested = false;
+      car.pitT = near.t; car.pitLat = near.lateral;
       showBanner(`🔧 ${car.code} ピットイン (${TIRE_COMPOUNDS[car.nextCompound].name})`, 'text-amber-300 border-amber-400/40');
     }
     if (car.inPit) {
       const pSide = (state.circuit.id === 'suzuka') ? 1 : -1;
-      const fastLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 5.5);
-      const workLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 11.2);
+      const fastLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 5.6);
+      const workLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 11.7);
       const aiBoxT = car.pitBoxT || 0.963;
       if (car.pitPhase === 'ai_entry') {
-        car.speed = 22.0;
-        const advanceT = near.t + (22.0 * dt) / (state.spline.totalLen || 5800);
-        const targetP = getSplinePoint(state.spline, advanceT);
+        car.speed = 22.22;
+        car.pitT = (car.pitT + (22.22 * dt) / (state.spline.totalLen || 5800)) % 1;
+        const targetP = getSplinePoint(state.spline, car.pitT);
         let targetLat = fastLaneOffset;
-        if (near.t < 0.948) {
-          const blendIn = Math.max(0.25, (near.t - 0.934) / (0.948 - 0.934));
+        if (car.pitT < 0.948) {
+          const blendIn = Math.max(0.2, (car.pitT - 0.934) / (0.948 - 0.934));
           targetLat = fastLaneOffset * blendIn;
-        } else if (near.t > aiBoxT - 0.0045) {
-          const pullIn = Math.max(0, Math.min(1, (near.t - (aiBoxT - 0.0045)) / 0.0045));
+        } else if (car.pitT > aiBoxT - 0.0045) {
+          const pullIn = Math.max(0, Math.min(1, (car.pitT - (aiBoxT - 0.0045)) / 0.0045));
           targetLat = fastLaneOffset + (workLaneOffset - fastLaneOffset) * pullIn;
         }
-        car.x += (targetP.x + targetP.nx * targetLat - car.x) * Math.min(1, 9 * dt);
-        car.y += (targetP.y + targetP.ny * targetLat - car.y) * Math.min(1, 9 * dt);
+        car.pitLat = (car.pitLat !== undefined ? car.pitLat : near.lateral) + (targetLat - (car.pitLat !== undefined ? car.pitLat : near.lateral)) * Math.min(1, 6.5 * dt);
+        car.x = targetP.x + targetP.nx * car.pitLat; car.y = targetP.y + targetP.ny * car.pitLat;
+        car.vx = targetP.tx * 22.22; car.vy = targetP.ty * 22.22;
         car.angle = targetP.angle; car.elev = targetP.elev; car.smoothElev = targetP.elev;
-        if (near.t >= aiBoxT - 0.0008 && near.t <= aiBoxT + 0.005) { car.pitPhase = 'service'; car.speed = 0; }
+        if (car.meshData && car.meshData.spinGroups) { car.wheelSpin = (car.wheelSpin || 0) + 4.9 * dt; car.meshData.spinGroups.forEach(sg => { sg.rotation.x = car.wheelSpin; }); }
+        if (inTRange(car.pitT, aiBoxT - 0.0005, aiBoxT + 0.006)) { car.pitPhase = 'service'; car.speed = 0; car.pitLat = workLaneOffset; }
       } else if (car.pitPhase === 'ai_exit') {
-        car.speed = 22.0;
-        const advanceT = near.t + (22.0 * dt) / (state.spline.totalLen || 5800);
-        const targetP = getSplinePoint(state.spline, advanceT);
+        car.speed = 22.22;
+        car.pitT = (car.pitT + (22.22 * dt) / (state.spline.totalLen || 5800)) % 1;
+        const targetP = getSplinePoint(state.spline, car.pitT);
         let targetLat = fastLaneOffset;
-        if (near.t < aiBoxT + 0.0045) {
-          const pullOut = Math.max(0, Math.min(1, (near.t - aiBoxT) / 0.0045));
+        if (car.pitT >= aiBoxT && car.pitT < aiBoxT + 0.0045) {
+          const pullOut = Math.max(0, Math.min(1, (car.pitT - aiBoxT) / 0.0045));
           targetLat = workLaneOffset + (fastLaneOffset - workLaneOffset) * pullOut;
-        } else if (near.t > 0.986) {
-          const blendOut = Math.max(0, Math.min(1, (0.996 - near.t) / (0.996 - 0.986)));
+        } else if (car.pitT > 0.986) {
+          const blendOut = Math.max(0, Math.min(1, (0.996 - car.pitT) / (0.996 - 0.986)));
           targetLat = fastLaneOffset * blendOut;
         }
-        car.x += (targetP.x + targetP.nx * targetLat - car.x) * Math.min(1, 9 * dt);
-        car.y += (targetP.y + targetP.ny * targetLat - car.y) * Math.min(1, 9 * dt);
+        car.pitLat = (car.pitLat !== undefined ? car.pitLat : workLaneOffset) + (targetLat - (car.pitLat !== undefined ? car.pitLat : workLaneOffset)) * Math.min(1, 6.5 * dt);
+        car.x = targetP.x + targetP.nx * car.pitLat; car.y = targetP.y + targetP.ny * car.pitLat;
+        car.vx = targetP.tx * 22.22; car.vy = targetP.ty * 22.22;
         car.angle = targetP.angle; car.elev = targetP.elev; car.smoothElev = targetP.elev;
-        if (near.t >= 0.994 || near.t < 0.05) {
+        if (car.meshData && car.meshData.spinGroups) { car.wheelSpin = (car.wheelSpin || 0) + 4.9 * dt; car.meshData.spinGroups.forEach(sg => { sg.rotation.x = car.wheelSpin; }); }
+        if (car.pitT >= 0.994 || car.pitT < 0.05) {
           car.inPit = false; car.pitServicedThisPass = true;
-          car.vx = Math.cos(car.angle) * 22; car.vy = Math.sin(car.angle) * 22;
+          car.vx = Math.cos(car.angle) * 22.22; car.vy = Math.sin(car.angle) * 22.22;
         }
       } else {
         car.speed = 0; car.vx = 0; car.vy = 0;
-        const boxP = getSplinePoint(state.spline, car.isPlayer ? 0.968 : aiBoxT);
+        const boxP = getSplinePoint(state.spline, car.pitBoxT || 0.9685);
         car.x = boxP.x + boxP.nx * workLaneOffset; car.y = boxP.y + boxP.ny * workLaneOffset;
         car.angle = boxP.angle; car.elev = boxP.elev; car.smoothElev = boxP.elev;
         if (car.pitPenaltyRemaining > 0) {
@@ -2634,7 +2719,7 @@
             car.inPit = false; car.pitServicedThisPass = true;
             sound.beep(1040, 0.14, 0.25); showBanner(`BOX COMPLETE — 手動でピットアウト (80 KM/H)`, 'text-emerald-300 border-emerald-400/50');
           } else {
-            car.pitPhase = 'ai_exit';
+            car.pitPhase = 'ai_exit'; car.pitT = aiBoxT; car.pitLat = workLaneOffset;
           }
         }
       }
@@ -2787,7 +2872,7 @@
 
     vFwd += (accelForce - brakeForce - dragCoeff * vFwd * Math.abs(vFwd) - rollingDrag * vFwd) * dt;
     const pSideLimit = (state.circuit.id === 'suzuka') ? 1 : -1;
-    const inManualPitLane = !car.crashed && inTRange(near.t, 0.948, 0.987) && (near.lateral * pSideLimit > halfW + 2.6) && (near.lateral * pSideLimit < halfW + 15.2);
+    const inManualPitLane = !car.crashed && inTRange(near.t, 0.948, 0.987) && (near.lateral * pSideLimit > halfW + 2.6) && (near.lateral * pSideLimit < halfW + 15.8);
     if (inManualPitLane && vFwd > 22.22) vFwd = 22.22;
     // Yellow Flag (180 km/h) & Safety Car (120 km/h) speed limiter + strict No-Overtaking
     if (state.scActive || state.flag === 'YELLOW') {
@@ -2905,7 +2990,7 @@
     const visBarrierOffset = postNear.lateral < 0 ? (curSample.barrierDistL || (halfW + 8.5)) : (curSample.barrierDistR || (halfW + 8.5));
     let effMaxLat = hasVisBarrier ? (visBarrierOffset - 1.25) : (halfW + 26.0);
     const pSideLat = (state.circuit.id === 'suzuka') ? 1 : -1;
-    if (inPitSide && postNear.lateral * pSideLat > 0) effMaxLat = halfW + 14.8;
+    if (inPitSide && postNear.lateral * pSideLat > 0) effMaxLat = halfW + 15.5;
     // Solid Wire-Mesh Pit Wall Fence between main course and pit lane (t=0.948..0.988, offset=halfW+2.2)
     if (inTRange(postNear.t, 0.948, 0.988)) {
       const fenceLat = halfW + 2.2, signedLat = postNear.lateral * pSideLat;
@@ -4282,9 +4367,10 @@
     const gMove = (cx, cy) => {
       if (gStartY === null) return;
       const up = gStartY - cy;
-      const left = gStartX - cx;
-      const absDy = Math.abs(cy - gStartY);
-      touch.gasOverboost = left > 28 && absDy <= 12 && left >= absDy * 3.2;
+      const tBrakeEl = document.getElementById('tBrake');
+      const br = tBrakeEl ? tBrakeEl.getBoundingClientRect() : null;
+      const overBrake = !!(br && cx >= br.left && cx <= br.right && cy >= br.top && cy <= br.bottom);
+      touch.gasOverboost = overBrake;
       touch.gasErs = !touch.gasOverboost && up > 26;
       if (touch.gasOverboost) {
         tGasEl.style.boxShadow = '0 0 22px #f43f5e'; tGasEl.textContent = 'BOOST 🚀';
@@ -4505,6 +4591,7 @@
   document.querySelectorAll('.team-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       config.livery = btn.dataset.livery || 'MCL'; config.teamColor = btn.dataset.color;
+      if (window.updatePitBoxHighlight) window.updatePitBoxHighlight(config.livery);
       config.teamAccent = parseInt(btn.dataset.accent.replace('#', ''), 16);
       const lbl = document.getElementById('teamColorLabel');
       if (lbl) lbl.textContent = btn.dataset.team;
