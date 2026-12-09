@@ -1359,8 +1359,8 @@
       let blend = 1.0;
       if (s.t < 0.948) blend = Math.max(0, (s.t - 0.934) / (0.948 - 0.934));
       else if (s.t > 0.987) blend = Math.max(0, (0.997 - s.t) / (0.997 - 0.987));
-      const inOff = pSide * (hwPit * (1 - 0.1 * blend) + 3.2 * blend);
-      const outOff = pSide * (hwPit + 11.5 * blend);
+      const inOff = pSide * (hwPit * (1 - 0.1 * blend) + 3.0 * blend);
+      const outOff = pSide * (hwPit + 14.5 * blend);
       pitPos.push(s.x + s.nx * inOff, s.elev + 0.015, s.y + s.ny * inOff, s.x + s.nx * outOff, s.elev + 0.015, s.y + s.ny * outOff);
       pitUvs.push(0, pCount * 0.15, 1, pCount * 0.15);
       if (i < pitEndI) { const b = pCount * 2; pitIdx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
@@ -1401,26 +1401,57 @@
     pwGeo.setIndex(pwIdx); pwGeo.computeVertexNormals();
     trackGroup.add(new THREE.Mesh(pwGeo, new THREE.MeshStandardMaterial({ map: fenceTex, transparent: true, alphaTest: 0.18, roughness: 0.5, side: THREE.DoubleSide })));
 
-    // White Pit Entry (t=0.948) and Pit Exit (t=0.987) speed-limit lines
+    // Working / Pit Box Lane apron (hwPit+8.0 .. hwPit+14.5) + White Lane Divider Line (hwPit+8.0)
+    const workPos = [], workIdx = [], divPos = [], divIdx = [];
+    const wkStart = Math.floor(0.946 * N), wkEnd = Math.floor(0.989 * N);
+    let wkC = 0;
+    for (let i = wkStart; i <= wkEnd; i++) {
+      const s = spline.samples[i % N];
+      const wIn = pSide * (hwPit + 8.0), wOut = pSide * (hwPit + 14.5);
+      workPos.push(s.x + s.nx * wIn, s.elev + 0.020, s.y + s.ny * wIn, s.x + s.nx * wOut, s.elev + 0.020, s.y + s.ny * wOut);
+      const dIn = pSide * (hwPit + 7.88), dOut = pSide * (hwPit + 8.12);
+      divPos.push(s.x + s.nx * dIn, s.elev + 0.026, s.y + s.ny * dIn, s.x + s.nx * dOut, s.elev + 0.026, s.y + s.ny * dOut);
+      if (i < wkEnd) { const b = wkC * 2; workIdx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); divIdx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+      wkC++;
+    }
+    const workGeo = new THREE.BufferGeometry();
+    workGeo.setAttribute('position', new THREE.Float32BufferAttribute(workPos, 3));
+    workGeo.setIndex(workIdx); workGeo.computeVertexNormals();
+    trackGroup.add(new THREE.Mesh(workGeo, new THREE.MeshStandardMaterial({ color: 0x262c38, roughness: 0.72, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })));
+    const divGeo = new THREE.BufferGeometry();
+    divGeo.setAttribute('position', new THREE.Float32BufferAttribute(divPos, 3));
+    divGeo.setIndex(divIdx);
+    trackGroup.add(new THREE.Mesh(divGeo, new THREE.MeshBasicMaterial({ color: 0xe2e8f0, side: THREE.DoubleSide })));
+
+    // White Pit Entry (t=0.948) and Pit Exit (t=0.987) speed-limit lines spanning both lanes
     [0.948, 0.987].forEach((lt) => {
       const lp = getSplinePoint(spline, lt);
-      const lineGeo = new THREE.PlaneGeometry(0.55, 9.2);
+      const lineGeo = new THREE.PlaneGeometry(0.55, 11.6);
       const lineMesh = new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide }));
       lineMesh.rotation.x = -Math.PI / 2;
       lineMesh.rotation.z = -lp.angle;
-      lineMesh.position.set(lp.x + lp.nx * pSide * (hwPit + 6.9), lp.elev + 0.032, lp.y + lp.ny * pSide * (hwPit + 6.9));
+      lineMesh.position.set(lp.x + lp.nx * pSide * (hwPit + 8.75), lp.elev + 0.032, lp.y + lp.ny * pSide * (hwPit + 8.75));
       trackGroup.add(lineMesh);
     });
 
+    // AI Pit Boxes in Working Lane
+    [0.954, 0.9585, 0.963, 0.973, 0.9775, 0.982].forEach((bt) => {
+      const bp = getSplinePoint(spline, bt);
+      const aiBox = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 5.2), new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.24, side: THREE.DoubleSide }));
+      aiBox.rotation.x = -Math.PI / 2; aiBox.rotation.z = -bp.angle;
+      aiBox.position.set(bp.x + bp.nx * pSide * (hwPit + 11.2), bp.elev + 0.028, bp.y + bp.ny * pSide * (hwPit + 11.2));
+      trackGroup.add(aiBox);
+    });
+
     const pitBoxPt = getSplinePoint(spline, 0.968);
-    const pitBoxPad = new THREE.Mesh(new THREE.PlaneGeometry(14, 6.5), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+    const pitBoxPad = new THREE.Mesh(new THREE.PlaneGeometry(14, 5.6), new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.48, side: THREE.DoubleSide }));
     pitBoxPad.rotation.x = -Math.PI / 2; pitBoxPad.rotation.z = -pitBoxPt.angle;
-    pitBoxPad.position.set(pitBoxPt.x + pitBoxPt.nx * pSide * (circuit.trackWidth * 0.5 + 7.2), pitBoxPt.elev + 0.03, pitBoxPt.y + pitBoxPt.ny * pSide * (circuit.trackWidth * 0.5 + 7.2));
+    pitBoxPad.position.set(pitBoxPt.x + pitBoxPt.nx * pSide * (hwPit + 11.2), pitBoxPt.elev + 0.03, pitBoxPt.y + pitBoxPt.ny * pSide * (hwPit + 11.2));
     trackGroup.add(pitBoxPad);
 
     // Authentic Suzuka-style Pit Building (white architectural panels, numbered bays, upper Paddock glass & Control Tower)
     const garageGroup = new THREE.Group();
-    garageGroup.position.set(pitBoxPt.x + pitBoxPt.nx * pSide * (circuit.trackWidth * 0.5 + 21.0), pitBoxPt.elev, pitBoxPt.y + pitBoxPt.ny * pSide * (circuit.trackWidth * 0.5 + 21.0));
+    garageGroup.position.set(pitBoxPt.x + pitBoxPt.nx * pSide * (hwPit + 23.0), pitBoxPt.elev, pitBoxPt.y + pitBoxPt.ny * pSide * (hwPit + 23.0));
     garageGroup.rotation.y = -pitBoxPt.angle + (pSide > 0 ? Math.PI : 0);
     const panelWhiteMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 });
     const panelGreyMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 });
@@ -2287,7 +2318,7 @@
       gear: 1, rpmRatio: 0.2, onKerb: false, offTrack: false,
       suspHeave: 0, suspVel: 0, suspRoll: 0, suspPitch: 0, impactTimer: 0,
       punctured: false, puncturedWheels: [false, false, false, false], punctureSide: 0,
-      wrongWay: false, wrongWayTimer: 0, penaltySec: 0, penaltyServeMode: 'post', penaltyChoiceTimer: 0, pitPenaltyRemaining: 0, offTrackActive: false, offTrackCooldown: 0, giveBackTimer: 0, offTrackRankBefore: 99, scOvertakeCooldown: 0, wasBehindSc: false, boxRequested: false, inPit: false, pitTimer: 0, nextCompound: opts.compound || 'MEDIUM',
+      wrongWay: false, wrongWayTimer: 0, penaltySec: 0, penaltyServeMode: 'post', penaltyChoiceTimer: 0, pitPenaltyRemaining: 0, offTrackActive: false, offTrackCooldown: 0, giveBackTimer: 0, offTrackRankBefore: 99, scOvertakeCooldown: 0, wasBehindSc: false, damage: 0, pitStops: 0, pitBoxT: [0.954, 0.9585, 0.963, 0.973, 0.9775, 0.982][(opts.code ? opts.code.charCodeAt(0) : 0) % 6], boxRequested: false, inPit: false, pitTimer: 0, nextCompound: opts.compound || 'MEDIUM',
       finished: false, finishTime: 0, baseAiOffset: opts.gridSide * 2.2, aiTargetOffset: opts.gridSide * 2.2, meshData: null
     };
     car.meshData = create3DF1Car(car);
@@ -2514,9 +2545,9 @@
       const pp = document.getElementById('pitPrompt');
       if (pp) pp.classList.remove('hidden');
       const pm = document.getElementById('pitStatusMsg');
-      if (pm) pm.textContent = 'ピット進入 — 黄色い枠の中でタイヤ交換します';
+      if (pm) pm.textContent = 'ピット進入 — 作業レーンの黄色い枠でタイヤ交換します';
     }
-    const inYellowBox = car.isPlayer && !car.inPit && !car.pitServicedThisPass && car.totalProgress > 0.5 && inTRange(near.t, 0.9655, 0.9710) && (near.lateral * pSideChk > hwChk + 3.8);
+    const inYellowBox = car.isPlayer && !car.inPit && !car.pitServicedThisPass && car.totalProgress > 0.5 && inTRange(near.t, 0.9650, 0.9715) && (near.lateral * pSideChk > hwChk + 7.8);
     if (inYellowBox) {
       car.inPit = true; car.pitPhase = 'service'; car.pitTimer = 2.2; car.boxRequested = false;
       car.pitPenaltyRemaining = (car.penaltyServeMode === 'pit' && car.penaltySec > 0) ? car.penaltySec : 0;
@@ -2529,23 +2560,39 @@
     }
     if (car.inPit) {
       const pSide = (state.circuit.id === 'suzuka') ? 1 : -1;
-      const pitLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 7.2);
+      const fastLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 5.5);
+      const workLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 11.2);
+      const aiBoxT = car.pitBoxT || 0.963;
       if (car.pitPhase === 'ai_entry') {
         car.speed = 22.0;
         const advanceT = near.t + (22.0 * dt) / (state.spline.totalLen || 5800);
         const targetP = getSplinePoint(state.spline, advanceT);
-        const blendIn = near.t < 0.948 ? Math.max(0.25, (near.t - 0.934) / (0.948 - 0.934)) : 1.0;
-        car.x += (targetP.x + targetP.nx * pitLaneOffset * blendIn - car.x) * Math.min(1, 8 * dt);
-        car.y += (targetP.y + targetP.ny * pitLaneOffset * blendIn - car.y) * Math.min(1, 8 * dt);
+        let targetLat = fastLaneOffset;
+        if (near.t < 0.948) {
+          const blendIn = Math.max(0.25, (near.t - 0.934) / (0.948 - 0.934));
+          targetLat = fastLaneOffset * blendIn;
+        } else if (near.t > aiBoxT - 0.0045) {
+          const pullIn = Math.max(0, Math.min(1, (near.t - (aiBoxT - 0.0045)) / 0.0045));
+          targetLat = fastLaneOffset + (workLaneOffset - fastLaneOffset) * pullIn;
+        }
+        car.x += (targetP.x + targetP.nx * targetLat - car.x) * Math.min(1, 9 * dt);
+        car.y += (targetP.y + targetP.ny * targetLat - car.y) * Math.min(1, 9 * dt);
         car.angle = targetP.angle; car.elev = targetP.elev; car.smoothElev = targetP.elev;
-        if (near.t >= 0.9672 && near.t <= 0.974) { car.pitPhase = 'service'; car.speed = 0; }
+        if (near.t >= aiBoxT - 0.0008 && near.t <= aiBoxT + 0.005) { car.pitPhase = 'service'; car.speed = 0; }
       } else if (car.pitPhase === 'ai_exit') {
         car.speed = 22.0;
         const advanceT = near.t + (22.0 * dt) / (state.spline.totalLen || 5800);
-        const blendOut = Math.max(0, Math.min(1, (0.996 - near.t) / (0.996 - 0.986)));
         const targetP = getSplinePoint(state.spline, advanceT);
-        car.x += (targetP.x + targetP.nx * pitLaneOffset * blendOut - car.x) * Math.min(1, 8 * dt);
-        car.y += (targetP.y + targetP.ny * pitLaneOffset * blendOut - car.y) * Math.min(1, 8 * dt);
+        let targetLat = fastLaneOffset;
+        if (near.t < aiBoxT + 0.0045) {
+          const pullOut = Math.max(0, Math.min(1, (near.t - aiBoxT) / 0.0045));
+          targetLat = workLaneOffset + (fastLaneOffset - workLaneOffset) * pullOut;
+        } else if (near.t > 0.986) {
+          const blendOut = Math.max(0, Math.min(1, (0.996 - near.t) / (0.996 - 0.986)));
+          targetLat = fastLaneOffset * blendOut;
+        }
+        car.x += (targetP.x + targetP.nx * targetLat - car.x) * Math.min(1, 9 * dt);
+        car.y += (targetP.y + targetP.ny * targetLat - car.y) * Math.min(1, 9 * dt);
         car.angle = targetP.angle; car.elev = targetP.elev; car.smoothElev = targetP.elev;
         if (near.t >= 0.994 || near.t < 0.05) {
           car.inPit = false; car.pitServicedThisPass = true;
@@ -2553,8 +2600,8 @@
         }
       } else {
         car.speed = 0; car.vx = 0; car.vy = 0;
-        const boxP = getSplinePoint(state.spline, 0.968);
-        car.x = boxP.x + boxP.nx * pitLaneOffset; car.y = boxP.y + boxP.ny * pitLaneOffset;
+        const boxP = getSplinePoint(state.spline, car.isPlayer ? 0.968 : aiBoxT);
+        car.x = boxP.x + boxP.nx * workLaneOffset; car.y = boxP.y + boxP.ny * workLaneOffset;
         car.angle = boxP.angle; car.elev = boxP.elev; car.smoothElev = boxP.elev;
         if (car.pitPenaltyRemaining > 0) {
           car.pitPenaltyRemaining = Math.max(0, car.pitPenaltyRemaining - dt);
@@ -2577,7 +2624,7 @@
         }
         if (car.pitPenaltyRemaining <= 0 && car.pitTimer <= 0) {
           car.compound = car.nextCompound; car.tireWear = [100, 100, 100, 100]; car.tireTemp = [85, 85, 85, 85];
-          car.punctured = false; car.puncturedWheels = [false, false, false, false];
+          car.punctured = false; car.puncturedWheels = [false, false, false, false]; car.damage = 0; car.pitStops = (car.pitStops || 0) + 1;
           car.meshData.wheels.forEach(w => w.stripeMat.color.setHex(TIRE_COMPOUNDS[car.compound].hex));
           if (car.meshData.sidewallMat && car.meshData.getSidewallTex) { car.meshData.sidewallMat.map = car.meshData.getSidewallTex(car.compound); car.meshData.sidewallMat.needsUpdate = true; }
           car.meshData.group.traverse(o => { if (o.userData && o.userData.isCompRing && o.material) o.material.color.setHex(TIRE_COMPOUNDS[car.compound].hex); });
@@ -2729,7 +2776,8 @@
     const ultraHighDamp = (!wantOverboost && vKmhNow >= 280) ? (0.84 + Math.min(0.32, ((vKmhNow - 280) / 90) * 0.32)) : 1.0;
     const compAccelMult = (car.compound === 'SOFT' && wWet < 0.25) ? 1.12 : (car.compound === 'HARD' ? 0.95 : 1.0);
     const overboostMult = wantOverboost ? 2.25 : 1.0;
-    const accelForce = 22.6 * throttle * ersBoost * tractionMult * compAccelMult * highSpdFactor * ultraHighDamp * overboostMult * (car.isPlayer ? 1.0 : car.skill);
+    const dmgPaceMult = (!car.isPlayer && car.damage > 0) ? Math.max(0.70, 1.0 - car.damage * 0.0028) : 1.0;
+    const accelForce = 22.6 * throttle * ersBoost * tractionMult * compAccelMult * highSpdFactor * ultraHighDamp * overboostMult * dmgPaceMult * (car.isPlayer ? 1.0 : car.skill);
     const brakeForce = 50.0 * brake * brakeGripMult;
     const spA = getSplinePoint(state.spline, (car.trackT + 0.008) % 1), spB = getSplinePoint(state.spline, (car.trackT - 0.004 + 1) % 1);
     let trackBend = Math.abs(spA.angle - spB.angle); if (trackBend > Math.PI) trackBend = Math.PI * 2 - trackBend;
@@ -2739,7 +2787,7 @@
 
     vFwd += (accelForce - brakeForce - dragCoeff * vFwd * Math.abs(vFwd) - rollingDrag * vFwd) * dt;
     const pSideLimit = (state.circuit.id === 'suzuka') ? 1 : -1;
-    const inManualPitLane = !car.crashed && inTRange(near.t, 0.948, 0.987) && (near.lateral * pSideLimit > halfW + 2.6) && (near.lateral * pSideLimit < halfW + 13.0);
+    const inManualPitLane = !car.crashed && inTRange(near.t, 0.948, 0.987) && (near.lateral * pSideLimit > halfW + 2.6) && (near.lateral * pSideLimit < halfW + 15.2);
     if (inManualPitLane && vFwd > 22.22) vFwd = 22.22;
     // Yellow Flag (180 km/h) & Safety Car (120 km/h) speed limiter + strict No-Overtaking
     if (state.scActive || state.flag === 'YELLOW') {
@@ -2857,7 +2905,7 @@
     const visBarrierOffset = postNear.lateral < 0 ? (curSample.barrierDistL || (halfW + 8.5)) : (curSample.barrierDistR || (halfW + 8.5));
     let effMaxLat = hasVisBarrier ? (visBarrierOffset - 1.25) : (halfW + 26.0);
     const pSideLat = (state.circuit.id === 'suzuka') ? 1 : -1;
-    if (inPitSide && postNear.lateral * pSideLat > 0) effMaxLat = halfW + 12.5;
+    if (inPitSide && postNear.lateral * pSideLat > 0) effMaxLat = halfW + 14.8;
     // Solid Wire-Mesh Pit Wall Fence between main course and pit lane (t=0.948..0.988, offset=halfW+2.2)
     if (inTRange(postNear.t, 0.948, 0.988)) {
       const fenceLat = halfW + 2.2, signedLat = postNear.lateral * pSideLat;
@@ -2884,6 +2932,14 @@
         car.angle += angDiff * Math.min(0.22, 7 * dt);
         if (car.isPlayer && Math.abs(vn) > 1.8 && (state.raceTime - (car.lastHitSfx || 0)) > 0.18) { car.lastHitSfx = state.raceTime; sound.vibrateImpact(Math.min(1.3, Math.max(0.35, Math.abs(vn) / 14))); }
         if (car.isPlayer && !wantOverboost && (config.crashMode === 'wall' || config.crashMode === 'full') && Math.abs(vn) > 22) triggerPlayerCrash('BARRIER IMPACT');
+        else if (!car.isPlayer && !car.crashed && Math.abs(vn) > 12) {
+          car.damage = Math.min(100, (car.damage || 0) + Math.min(50, (Math.abs(vn) - 10) * 1.4));
+          if (car.damage >= 100 || Math.abs(vn) > 26) {
+            car.crashed = true; car.crashedAt = state.raceTime; car.vx = 0; car.vy = 0; car.speed = 0; attachCarFire(car);
+            spawnSafetyCar();
+            showBanner(`💥 ${car.code} BARRIER CRASH — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
+          }
+        }
       }
     }
 
@@ -2989,13 +3045,18 @@
       const isWetNow = state.trackWetness > 0.28 || (state.rainIntensity || 0) > 0.35;
       const isDryNow = state.trackWetness < 0.12 && (state.rainIntensity || 0) < 0.10;
       const onSlick = (car.compound === 'SOFT' || car.compound === 'MEDIUM' || car.compound === 'HARD');
+      const schedLap = (car.id.charCodeAt(0) % 2 === 0) ? Math.max(2, Math.floor(state.circuit.laps * 0.5)) : Math.max(2, Math.ceil(state.circuit.laps * 0.6));
+      const dueScheduledStop = (car.pitStops || 0) === 0 && state.circuit.laps >= 3 && car.lap >= schedLap && minWear < 85;
       if (isWetNow && onSlick) {
         car.nextCompound = (state.rainIntensity > 0.72) ? 'WET' : 'INTER';
         car.boxRequested = true;
       } else if (isDryNow && !onSlick) {
         car.nextCompound = (state.circuit.laps - car.lap <= 2) ? 'SOFT' : 'MEDIUM';
         car.boxRequested = true;
-      } else if (minWear < 42) {
+      } else if ((car.damage || 0) >= 40) {
+        car.nextCompound = isWetNow ? ((state.rainIntensity > 0.72) ? 'WET' : 'INTER') : ((state.circuit.laps - car.lap <= 2) ? 'SOFT' : 'MEDIUM');
+        car.boxRequested = true;
+      } else if (minWear < 60 || dueScheduledStop) {
         car.nextCompound = (state.circuit.laps - car.lap <= 2) ? 'SOFT' : (state.circuit.laps - car.lap <= 4 ? 'MEDIUM' : 'HARD');
         car.boxRequested = true;
       }
@@ -3041,15 +3102,28 @@
             const nx = dx / dist, ny = dy / dist, overlap = (2.15 - dist) * 0.55;
             a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
             const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-            if (vn < 0) { const imp = vn * 0.72; a.vx += nx * imp; a.vy += ny * imp; b.vx -= nx * imp; b.vy -= ny * imp; }
+            if (vn < 0) { const imp = vn * 0.92; a.vx += nx * imp; a.vy += ny * imp; b.vx -= nx * imp; b.vy -= ny * imp; }
             hit = true;
           }
         }
         if (hit) {
-          a.vx *= 0.96; a.vy *= 0.96; b.vx *= 0.96; b.vy *= 0.96;
+          a.vx *= 0.97; a.vy *= 0.97; b.vx *= 0.97; b.vy *= 0.97;
           a.impactTimer = 0.35; b.impactTimer = 0.35;
           const relSpd = Math.hypot(b.vx - a.vx, b.vy - a.vy);
           if ((a.isPlayer || b.isPlayer) && (state.raceTime - (state.lastCarHitSfx || 0)) > 0.18) { state.lastCarHitSfx = state.raceTime; sound.vibrateImpact(Math.min(1.4, Math.max(0.8, relSpd / 25))); }
+          if (relSpd > 14) {
+            const dmgAmt = Math.min(45, (relSpd - 12) * 1.15);
+            for (const c of [a, b]) {
+              if (!c.isPlayer && !c.crashed) {
+                c.damage = Math.min(100, (c.damage || 0) + dmgAmt);
+                if (c.damage >= 100) {
+                  c.crashed = true; c.crashedAt = state.raceTime; c.vx = 0; c.vy = 0; c.speed = 0; attachCarFire(c);
+                  spawnSafetyCar();
+                  showBanner(`💥 ${c.code} DAMAGE DNF — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
+                }
+              }
+            }
+          }
           if (relSpd >= 55.56) {
             spawnSafetyCar();
             if (a.isPlayer || b.isPlayer) {
@@ -3057,19 +3131,13 @@
               else showBanner('💥 MAJOR COLLISION 200+ KM/H — SAFETY CAR!', 'text-red-400 border-red-500 animate-pulse-fast');
             } else {
               const victim = a.speed < b.speed ? a : b;
-              victim.crashed = true; victim.crashedAt = state.raceTime; victim.vx = 0; victim.vy = 0; victim.speed = 0; attachCarFire(victim);
-              showBanner(`💥 ${victim.code} CRASHED — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
+              if (!victim.crashed) {
+                victim.crashed = true; victim.crashedAt = state.raceTime; victim.vx = 0; victim.vy = 0; victim.speed = 0; attachCarFire(victim);
+                showBanner(`💥 ${victim.code} CRASHED — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
+              }
             }
-          } else if ((a.isPlayer || b.isPlayer) && config.crashMode === 'full' && !touch.gasOverboost) {
-            if (relSpd > 26) {
-              triggerPlayerCrash('CAR COLLISION');
-            } else if (relSpd > 11) {
-              const pCar = a.isPlayer ? a : b;
-              pCar.spinTimer = 0.85;
-              pCar.spinDir = (Math.random() < 0.5 ? -1 : 1);
-              pCar.vx *= 0.45; pCar.vy *= 0.45;
-              showBanner('🌀 CONTACT SPIN! (接触スピン)', 'text-amber-300 border-amber-400 animate-pulse-fast');
-            }
+          } else if ((a.isPlayer || b.isPlayer) && config.crashMode === 'full' && !touch.gasOverboost && relSpd > 34) {
+            triggerPlayerCrash('CAR COLLISION');
           }
         }
       }
