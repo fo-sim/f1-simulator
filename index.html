@@ -560,24 +560,30 @@
     suzuka: {
       id: 'suzuka', name: 'Suzuka Circuit', shortName: 'SUZUKA GP',
       realLengthKm: 5.807, turns: 18, recordStr: '1:30.965', laps: 5,
-      trackWidth: 17.5, scale: 1.2239, hasOverpass: true,
-      overpassT: [0.80, 0.89], underpassT: [0.27, 0.38],
+      trackWidth: 17.5, scale: 1.2611, hasOverpass: true,
+      overpassT: [0.836, 0.912], underpassT: [0.31, 0.40],
       elevationFn: (t) => {
-        let y = 2.0 + Math.sin(t * Math.PI * 2) * 0.6;
-        if (t > 0.80 && t < 0.89) {
-          const u = (t - 0.80) / (0.89 - 0.80);
-          y += 0.5 * (1 - Math.cos(u * Math.PI * 2)) * 11.5;
+        // Real Suzuka hills: downhill T1-T2, climb S-curves/Dunlop, dip into underpass (t=0.354),
+        // rolling hills Hairpin/Spoon, climb back straight onto overpass bridge (t=0.874)
+        let y = 6.5 + Math.cos(t * Math.PI * 2) * 3.5 + Math.sin(t * Math.PI * 4) * 2.2;
+        if (t > 0.30 && t < 0.41) {
+          const u = (t - 0.30) / 0.11;
+          y -= 0.5 * (1 - Math.cos(u * Math.PI * 2)) * 4.5;
         }
-        return y;
+        if (t > 0.836 && t < 0.912) {
+          const u = (t - 0.836) / (0.912 - 0.836);
+          y += 0.5 * (1 - Math.cos(u * Math.PI * 2)) * 9.5;
+        }
+        return Math.max(2.5, y);
       },
       controlPoints: [
         [1480, 480], [1640, 640], [1780, 810], [1820, 910], [1720, 930],
         [1620, 820], [1510, 745], [1425, 755], [1360, 665], [1265, 648],
         [1235, 550], [1165, 468], [1020, 385], [892, 322],  [855, 372],
         [818, 418],  [760, 434],  [716, 360],  [706, 232],  [672, 166],
-        [645, 188],  [605, 255],  [520, 345],  [380, 325],  [190, 185],
-        [104, 120],  [100, 165],  [132, 235],  [270, 360],  [520, 475],
-        [760, 560],  [925, 505],  [1020, 385], [1128, 312], [1178, 344],
+        [645, 188],  [595, 265],  [495, 335],  [365, 320],
+        [225, 258],  [135, 250],  [98, 292],   [115, 355],  [188, 402],  [305, 428],
+        [520, 482],  [760, 560],  [925, 505],  [1020, 385], [1128, 312], [1178, 344],
         [1208, 344], [1242, 306], [1278, 312], [1360, 362]
       ],
       drsZones: [
@@ -613,18 +619,18 @@
     spa: {
       id: 'spa', name: 'Circuit de Spa-Francorchamps', shortName: 'BELGIAN GP',
       realLengthKm: 7.004, turns: 19, recordStr: '1:44.701', laps: 4,
-      trackWidth: 18.0, scale: 2.2143, hasOverpass: false,
+      trackWidth: 18.0, scale: 2.2162, hasOverpass: false,
       elevationFn: (t) => {
         const base = Math.cos(t * Math.PI * 2) * 2.2 + 4.0;
-        if (t > 0.11 && t < 0.36) {
-          const u = (t - 0.11) / 0.25;
+        if (t > 0.10 && t < 0.35) {
+          const u = (t - 0.10) / 0.25;
           const smoothBell = 0.5 - 0.5 * Math.cos(u * Math.PI * 2);
           return base + smoothBell * 24.0;
         }
         return base;
       },
       controlPoints: [
-        [145, 195], [68, 195],  [50, 182],  [62, 156],
+        [100, 195], [68, 195],  [50, 182],  [62, 156],
         [145, 100], [245, 62],  [292, 48],  [328, 32],  [368, 48],
         [435, 36],  [585, 62],  [745, 92],  [835, 110],
         [885, 122], [872, 162], [938, 195], [964, 265], [972, 345],
@@ -634,14 +640,14 @@
         [762, 462], [766, 495], [718, 515], [708, 545],
         [746, 592], [752, 626], [695, 652], [625, 636], [575, 572],
         [568, 475], [562, 395], [525, 315], [465, 265],
-        [375, 245], [312, 232], [282, 222], [295, 198], [262, 195],
-        [205, 195]
+        [390, 245], [335, 232], [308, 222], [318, 196],
+        [270, 195], [215, 195], [155, 195]
       ],
       drsZones: [
-        { detectT: 0.14, startT: 0.19, endT: 0.27, name: 'Kemmel Straight DRS' },
-        { detectT: 0.93, startT: 0.97, endT: 0.03, name: 'Start/Finish DRS' }
+        { detectT: 0.13, startT: 0.18, endT: 0.26, name: 'Kemmel Straight DRS' },
+        { detectT: 0.91, startT: 0.955, endT: 0.02, name: 'Start/Finish DRS' }
       ],
-      pitRange: [0.955, 0.994],
+      pitRange: [0.945, 0.992],
       skyTop: 0x334155, skyHorizon: 0x94a3b8, kerbA: '#dc2626', kerbB: '#facc15'
     },
     monaco: {
@@ -663,8 +669,8 @@
         [912, 295], [858, 378], [852, 415], [886, 420], [938, 342],
         [960, 336], [986, 378], [988, 402], [938, 444], [845, 484],
         [728, 492], [612, 462], [508, 405], [480, 384], [458, 420],
-        [432, 422], [405, 386], [340, 315], [302, 268], [276, 265],
-        [245, 308], [224, 342], [218, 375], [194, 415], [164, 436],
+        [432, 422], [405, 386], [350, 322], [316, 282], [292, 282],
+        [266, 324], [246, 358], [238, 388], [212, 424], [176, 442],
         [136, 432], [118, 458], [115, 512], [122, 562], [136, 598],
         [125, 616], [96,  605], [40,  550], [28,  520], [52,  475]
       ],
@@ -1163,80 +1169,90 @@
     trackGroup.add(sun, sun.target);
 
     const grassTex = createGrassTexture();
-    let getTerrainY = (wx, wz) => 1.25;
     if (circuit.id === 'monaco') {
       // Mediterranean Sea plane (Port Hercule & Riviera coast)
       const seaMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.18, metalness: 0.32, envMapIntensity: 0.85 });
       const seaMesh = new THREE.Mesh(new THREE.PlaneGeometry(7500, 7500), seaMat);
       seaMesh.rotation.x = -Math.PI / 2; seaMesh.position.set(cx, 0.9, cz);
       trackGroup.add(seaMesh);
+    } else {
+      const outerGround = new THREE.Mesh(new THREE.PlaneGeometry(8000, 8000), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 }));
+      outerGround.rotation.x = -Math.PI / 2; outerGround.position.set(cx, 1.05, cz); outerGround.receiveShadow = true;
+      trackGroup.add(outerGround);
+    }
 
-      // 3D Mountain & Harbour Terrain Mesh (ground itself rises like a mountain under Beau Rivage/Casino/Fairmont, strictly below road!)
-      const tSize = 2000, tSeg = 180;
-      const tGeo = new THREE.PlaneGeometry(tSize, tSize, tSeg, tSeg);
-      tGeo.rotateX(-Math.PI / 2);
-      const tPos = tGeo.attributes.position;
-      const tUvs = tGeo.attributes.uv;
-      const stepK = 3;
-      const tGridY = new Float32Array((tSeg + 1) * (tSeg + 1));
-      for (let vi = 0; vi < tPos.count; vi++) {
-        const lx = tPos.getX(vi), lz = tPos.getZ(vi);
-        const wx = cx + lx, wz = cz + lz;
-        let bestD2 = Infinity, bestSp = spline.samples[0];
-        let minNearbyRoadY = Infinity;
-        for (let k = 0; k < N; k += stepK) {
-          const sp = spline.samples[k];
-          const d2 = (wx - sp.x) * (wx - sp.x) + (wz - sp.y) * (wz - sp.y);
-          if (d2 < bestD2) { bestD2 = d2; bestSp = sp; }
-          if (d2 < 784 && sp.elev < minNearbyRoadY) minNearbyRoadY = sp.elev;
-        }
-        const dist = Math.sqrt(bestD2);
-        const sideDot = (wx - bestSp.x) * bestSp.nx + (wz - bestSp.y) * bestSp.ny;
-        // Sea / Port Hercule Harbour basin (center-south/east inside the bay & along the southern Riviera coast)
+    // 3D Mountain & Hill Terrain Mesh for ALL circuits (ground itself rises like hills/mountains under the track!)
+    const tSize = (circuit.id === 'monaco') ? 2000 : 3200, tSeg = 180;
+    const tGeo = new THREE.PlaneGeometry(tSize, tSize, tSeg, tSeg);
+    tGeo.rotateX(-Math.PI / 2);
+    const tPos = tGeo.attributes.position;
+    const tUvs = tGeo.attributes.uv;
+    const stepK = 3;
+    const tGridY = new Float32Array((tSeg + 1) * (tSeg + 1));
+    const nearbyR2 = (circuit.id === 'monaco') ? 784 : 1156;
+    for (let vi = 0; vi < tPos.count; vi++) {
+      const lx = tPos.getX(vi), lz = tPos.getZ(vi);
+      const wx = cx + lx, wz = cz + lz;
+      let bestD2 = Infinity, bestSp = spline.samples[0];
+      let minNearbyRoadY = Infinity;
+      for (let k = 0; k < N; k += stepK) {
+        const sp = spline.samples[k];
+        const d2 = (wx - sp.x) * (wx - sp.x) + (wz - sp.y) * (wz - sp.y);
+        if (d2 < bestD2) { bestD2 = d2; bestSp = sp; }
+        if (d2 < nearbyR2 && sp.elev < minNearbyRoadY) minNearbyRoadY = sp.elev;
+      }
+      const dist = Math.sqrt(bestD2);
+      const sideDot = (wx - bestSp.x) * bestSp.nx + (wz - bestSp.y) * bestSp.ny;
+      let h = bestSp.elev - 0.55;
+      if (circuit.id === 'monaco') {
         const inBay = (wx > cx - 360 && wx < cx + 620 && wz > cz - 20 && wz < cz + 420 && bestSp.elev < 7.5 && sideDot < -16);
         const inOpenSea = (wz > cz + 260 && wx > cx - 320) || (wx > cx + 560 && wz > cz + 60);
         const inHarbour = inBay || inOpenSea;
-        const roadClearance = 0.55;
-        let h = bestSp.elev - roadClearance;
         if (dist > 26) {
           const extraD = dist - 26;
           if (inHarbour) {
             const seaBlend = Math.min(1, extraD / 34);
-            h = (bestSp.elev - roadClearance) * (1 - seaBlend) + (-1.4) * seaBlend;
+            h = (bestSp.elev - 0.55) * (1 - seaBlend) + (-1.4) * seaBlend;
           } else {
-            // Mountain hillside rising inland (north / low wz) + Rock of Monaco cliff (southwest behind Rascasse)
             const inlandFactor = Math.max(0, Math.min(1, (cz + 80 - wz) / 480));
             const rocherCliff = (wx < cx - 320 && wz > cz + 120) ? 0.22 : 0;
             const hillRise = Math.min(95, extraD * (0.13 + inlandFactor * 0.25 + rocherCliff));
             const ridgeNoise = Math.sin(wx * 0.008) * Math.cos(wz * 0.008) * 6.5 + Math.sin(wx * 0.019 + wz * 0.015) * 3.0;
             const blendHill = Math.min(1, extraD / 36);
-            h = (bestSp.elev - roadClearance) + blendHill * (hillRise + ridgeNoise);
+            h = (bestSp.elev - 0.55) + blendHill * (hillRise + ridgeNoise);
           }
         }
-        if (minNearbyRoadY < Infinity) h = Math.min(h, minNearbyRoadY - roadClearance);
-        tPos.setXYZ(vi, wx, h, wz);
-        tUvs.setXY(vi, wx * 0.035, wz * 0.035);
-        tGridY[vi] = h;
+      } else {
+        if (dist > 34) {
+          const extraD = dist - 34;
+          const hillScale = (circuit.id === 'spa') ? 0.14 : (circuit.id === 'suzuka' ? 0.08 : 0.02);
+          const ridgeAmp = (circuit.id === 'spa') ? 8.5 : (circuit.id === 'suzuka' ? 5.0 : 1.8);
+          const ridgeNoise = Math.sin(wx * 0.005) * Math.cos(wz * 0.005) * ridgeAmp + Math.sin(wx * 0.012 + wz * 0.01) * (ridgeAmp * 0.45);
+          const blendHill = Math.min(1, extraD / 55);
+          const edgeFade = Math.max(0, 1 - Math.max(0, dist - 240) / 360);
+          h = (bestSp.elev - 0.55) * (1 - blendHill * (1 - edgeFade) * 0.4) + blendHill * (Math.min(55, extraD * hillScale) + ridgeNoise) * edgeFade;
+          h = Math.max(1.05, h);
+        }
       }
-      tGeo.computeVertexNormals();
-      const tMesh = new THREE.Mesh(tGeo, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 }));
-      tMesh.receiveShadow = true;
-      trackGroup.add(tMesh);
-      getTerrainY = (wx, wz) => {
-        const gx = ((wx - cx) / tSize + 0.5) * tSeg;
-        const gz = ((wz - cz) / tSize + 0.5) * tSeg;
-        if (gx < 0 || gx >= tSeg || gz < 0 || gz >= tSeg) return 1.25;
-        const ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
-        const stride = tSeg + 1;
-        const y00 = tGridY[iz * stride + ix], y10 = tGridY[iz * stride + ix + 1];
-        const y01 = tGridY[(iz + 1) * stride + ix], y11 = tGridY[(iz + 1) * stride + ix + 1];
-        return (y00 * (1 - fx) + y10 * fx) * (1 - fz) + (y01 * (1 - fx) + y11 * fx) * fz;
-      };
-    } else {
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(7500, 7500), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.95 }));
-      ground.rotation.x = -Math.PI / 2; ground.position.set(cx, 1.25, cz); ground.receiveShadow = true;
-      trackGroup.add(ground);
+      if (minNearbyRoadY < Infinity) h = Math.min(h, minNearbyRoadY - 0.55);
+      tPos.setXYZ(vi, wx, h, wz);
+      tUvs.setXY(vi, wx * 0.035, wz * 0.035);
+      tGridY[vi] = h;
     }
+    tGeo.computeVertexNormals();
+    const tMesh = new THREE.Mesh(tGeo, new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 }));
+    tMesh.receiveShadow = true;
+    trackGroup.add(tMesh);
+    const getTerrainY = (wx, wz) => {
+      const gx = ((wx - cx) / tSize + 0.5) * tSeg;
+      const gz = ((wz - cz) / tSize + 0.5) * tSeg;
+      if (gx < 0 || gx >= tSeg || gz < 0 || gz >= tSeg) return 1.25;
+      const ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
+      const stride = tSeg + 1;
+      const y00 = tGridY[iz * stride + ix], y10 = tGridY[iz * stride + ix + 1];
+      const y01 = tGridY[(iz + 1) * stride + ix], y11 = tGridY[(iz + 1) * stride + ix + 1];
+      return (y00 * (1 - fx) + y10 * fx) * (1 - fz) + (y01 * (1 - fx) + y11 * fx) * fz;
+    };
 
     // Green grass verge right outside kerbs up to guardrails (yOffset -0.08 so road never gets covered by grass!)
     const grassMat = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92, side: THREE.DoubleSide });
@@ -1256,23 +1272,8 @@
     gGeo.setAttribute('uv', new THREE.Float32BufferAttribute(gUvs, 2));
     gGeo.setIndex(gIdx); gGeo.computeVertexNormals();
     const groundGrassMesh = new THREE.Mesh(gGeo, grassMat); groundGrassMesh.receiveShadow = true;
-    if (circuit.hasOverpass) {
-      // Solid concrete overpass bridge deck underside
-      const [oS, oE] = circuit.overpassT;
-      const bP = [], bI = [], i0 = Math.floor(oS * N), i1 = Math.floor(oE * N);
-      let bc = 0;
-      for (let i = i0; i <= i1; i++) {
-        const sp = spline.samples[i % N], hw = circuit.trackWidth * 0.5 + 1.2;
-        bP.push(sp.x - sp.nx * hw, sp.elev - 0.35, sp.y - sp.ny * hw, sp.x + sp.nx * hw, sp.elev - 0.35, sp.y + sp.ny * hw);
-        if (i < i1) { const b = bc * 2; bI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
-        bc++;
-      }
-      const brGeo = new THREE.BufferGeometry();
-      brGeo.setAttribute('position', new THREE.Float32BufferAttribute(bP, 3));
-      brGeo.setIndex(bI); brGeo.computeVertexNormals();
-      trackGroup.add(new THREE.Mesh(brGeo, new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85, side: THREE.DoubleSide })));
-    }
-    if (circuit.id !== 'monaco') trackGroup.add(groundGrassMesh);
+
+    // terrain mesh handles continuous ground under all circuits
 
     const asphaltTex = createAsphaltTexture(circuit.kerbA, circuit.kerbB);
     const roadMat = window._roadMat = new THREE.MeshStandardMaterial({ map: asphaltTex, bumpMap: asphaltTex, bumpScale: 0.06, roughness: 0.78, metalness: 0.04, envMapIntensity: 0.25, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -1399,7 +1400,7 @@
       window._marshalFlags.push({ pivot: armPivot, mat: fMat, mesh: fMesh, isMainStarter });
       if (isMainStarter) window._starterFlag = armPivot;
     };
-    const sfPitSide = (circuit.id === 'suzuka' || circuit.id === 'monaco') ? 1 : -1;
+    const sfPitSide = (circuit.id === 'suzuka' || circuit.id === 'spa') ? 1 : -1;
     buildMarshalStand(sf, sfPitSide, true);
     [0.24, 0.52, 0.78].forEach(mt => buildMarshalStand(getSplinePoint(spline, mt), -sfPitSide, false));
 
@@ -1413,11 +1414,23 @@
         const sA = spline.samples[(i + 6) % N], sB = spline.samples[(i - 6 + N) % N];
         let cAng = sA.angle - sB.angle; while (cAng > Math.PI) cAng -= Math.PI * 2; while (cAng < -Math.PI) cAng += Math.PI * 2;
         const isOutsideCurve = Math.abs(cAng) > 0.08 && (cAng * sideSign < 0);
-        const extraRunoff = circuit.id === 'monaco' ? (isOutsideCurve ? Math.min(4.0, Math.abs(cAng) * 8.0) : 0) : (isOutsideCurve ? Math.min(12.5, Math.abs(cAng) * 26.0) : 0);
-        const effOff = barrierOffset + extraRunoff;
+        const inMonacoTunnel = (circuit.id === 'monaco' && inTRange(s.t, 0.450, 0.550));
+        const extraRunoff = inMonacoTunnel ? 0 : (circuit.id === 'monaco' ? (isOutsideCurve ? Math.min(4.0, Math.abs(cAng) * 8.0) : 0) : (isOutsideCurve ? Math.min(12.5, Math.abs(cAng) * 26.0) : 0));
+        let bridgeBlend = 0;
+        if (circuit.hasOverpass) {
+          const [oS, oE] = circuit.overpassT;
+          const tPad = 0.012;
+          if (s.t >= oS - tPad && s.t <= oE + tPad) {
+            if (s.t < oS + tPad) bridgeBlend = 0.5 - 0.5 * Math.cos(Math.PI * (s.t - (oS - tPad)) / (2 * tPad));
+            else if (s.t > oE - tPad) bridgeBlend = 0.5 - 0.5 * Math.cos(Math.PI * ((oE + tPad) - s.t) / (2 * tPad));
+            else bridgeBlend = 1;
+          }
+        }
+        const bridgeOff = circuit.trackWidth * 0.5 + 1.8;
+        const effOff = (barrierOffset + extraRunoff) * (1 - bridgeBlend) + bridgeOff * bridgeBlend;
         if (sideSign < 0) s.barrierDistL = effOff; else s.barrierDistR = effOff;
         const bx = s.x + s.nx * effOff * sideSign, bz = s.y + s.ny * effOff * sideSign;
-        const pitSide = (circuit.id === 'suzuka' || circuit.id === 'monaco') ? 1 : -1;
+        const pitSide = (circuit.id === 'suzuka' || circuit.id === 'spa') ? 1 : -1;
         const inPitOpening = (sideSign === pitSide) && inTRange(s.t, 0.940, 0.995);
         const inGrassRunoff = false;
         let overlaps = false;
@@ -1475,12 +1488,55 @@
     };
 
     if (circuit.hasOverpass) {
+      const deckTopMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.88, side: THREE.DoubleSide });
+      const deckBodyMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85, side: THREE.DoubleSide });
       const pierMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.78 });
       const [oS, oE] = circuit.overpassT;
-      [oS + 0.015, oS + 0.032, oE - 0.032, oE - 0.015].forEach(tVal => {
-        const bp = getSplinePoint(spline, tVal), h = bp.elev + 2.5;
+      const i0 = Math.floor((oS - 0.008) * N), i1 = Math.ceil((oE + 0.008) * N);
+      const hwIn = circuit.trackWidth * 0.5 - 0.1;
+      const shLP = [], shLI = [], shRP = [], shRI = [], botP = [], botI = [], wallLP = [], wallLI = [], wallRP = [], wallRI = [];
+      let bc = 0;
+      for (let i = i0; i <= i1; i++) {
+        const sp = spline.samples[(i + N) % N];
+        const wL = (sp.barrierDistL || (circuit.trackWidth * 0.5 + 1.8)) + 0.45;
+        const wR = (sp.barrierDistR || (circuit.trackWidth * 0.5 + 1.8)) + 0.45;
+        const yTop = sp.elev - 0.025, yBot = sp.elev - 1.35;
+        // Left & right top concrete shoulders (from kerb edge out to barrier, zero transparent gap)
+        shLP.push(sp.x - sp.nx * wL, yTop, sp.y - sp.ny * wL, sp.x - sp.nx * hwIn, yTop, sp.y - sp.ny * hwIn);
+        shRP.push(sp.x + sp.nx * hwIn, yTop, sp.y + sp.ny * hwIn, sp.x + sp.nx * wR, yTop, sp.y + sp.ny * wR);
+        // Solid underside & outer side walls
+        botP.push(sp.x - sp.nx * wL, yBot, sp.y - sp.ny * wL, sp.x + sp.nx * wR, yBot, sp.y + sp.ny * wR);
+        wallLP.push(sp.x - sp.nx * wL, yTop, sp.y - sp.ny * wL, sp.x - sp.nx * wL, yBot, sp.y - sp.ny * wL);
+        wallRP.push(sp.x + sp.nx * wR, yTop, sp.y + sp.ny * wR, sp.x + sp.nx * wR, yBot, sp.y + sp.ny * wR);
+        if (i < i1) {
+          const b = bc * 2;
+          shLI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+          shRI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+          botI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+          wallLI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+          wallRI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        }
+        bc++;
+      }
+      const addStrip = (pos, idx, mat) => {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setIndex(idx); g.computeVertexNormals();
+        const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = true;
+        trackGroup.add(m);
+      };
+      addStrip(shLP, shLI, deckTopMat);
+      addStrip(shRP, shRI, deckTopMat);
+      addStrip(botP, botI, deckBodyMat);
+      addStrip(wallLP, wallLI, deckBodyMat);
+      addStrip(wallRP, wallRI, deckBodyMat);
+
+      [oS + 0.015, oS + 0.030, oE - 0.030, oE - 0.015].forEach(tVal => {
+        const idxS = Math.round(((tVal % 1) + 1) % 1 * N) % N;
+        const bp = spline.samples[idxS], h = bp.elev + 2.5;
         [-1, 1].forEach(side => {
-          const px = bp.x + bp.nx * (barrierOffset - 0.5) * side, pz = bp.y + bp.ny * (barrierOffset - 0.5) * side;
+          const distEdge = (side < 0 ? (bp.barrierDistL || barrierOffset) : (bp.barrierDistR || barrierOffset)) - 0.6;
+          const px = bp.x + bp.nx * distEdge * side, pz = bp.y + bp.ny * distEdge * side;
           let hitsLower = false;
           for (let k = 0; k < N; k += 2) {
             const os = spline.samples[k];
@@ -1488,7 +1544,7 @@
           }
           if (!hitsLower) {
             const pil = new THREE.Mesh(new THREE.BoxGeometry(2.0, h, 2.0), pierMat);
-            pil.position.set(px, bp.elev - h * 0.5, pz); pil.castShadow = true; trackGroup.add(pil);
+            pil.position.set(px, bp.elev - h * 0.5 - 0.6, pz); pil.castShadow = true; trackGroup.add(pil);
           }
         });
       });
@@ -1497,7 +1553,7 @@
     // Pit Lane with smooth angled Entry/Exit connecting seamlessly to Main Course + Wire-Mesh Pit Wall Fence
     const pitPos = [], pitUvs = [], pitIdx = [], pitStartI = Math.floor(0.934 * N), pitEndI = Math.floor(0.997 * N);
     let pCount = 0;
-    const pSide = (circuit.id === 'suzuka' || circuit.id === 'monaco') ? 1 : -1, hwPit = circuit.trackWidth * 0.5;
+    const pSide = (circuit.id === 'suzuka' || circuit.id === 'spa') ? 1 : -1, hwPit = circuit.trackWidth * 0.5;
     for (let i = pitStartI; i <= pitEndI; i++) {
       const s = spline.samples[i % N];
       let blend = 1.0;
@@ -1765,7 +1821,7 @@
           if (!isClearOfTrack(wx, wz, barrierOffset + 4)) return;
         }
       }
-      const gyStand = (circuit.id === 'monaco') ? Math.max(1.5, getTerrainY(gx, gz)) : sp.elev;
+      const gyStand = Math.max(1.5, getTerrainY(gx, gz));
       const gs = new THREE.Group();
       gs.position.set(gx, gyStand, gz);
       gs.rotation.y = -sp.angle + (sideSign > 0 ? Math.PI : 0) + yawBias;
@@ -1797,7 +1853,7 @@
       addGrandstand(0.08, -1, 85, 18, 0.1);
       addGrandstand(0.87, -1, 95, 18, 0.0);
     } else if (circuit.id === 'monaco') {
-      addGrandstand(0.96, -1, 115, 18, 0.0);   // Main Straight K-Grandstands (inland side; pit is on right)
+      addGrandstand(0.96, 1, 90, 14, 0.0);   // Main Straight K-Grandstands (inland side; pit is on right)
       addGrandstand(0.03, 1, 75, 15, 0.0);     // Boulevard Albert 1er Harbourside (K1-K6)
       addGrandstand(0.06, -1, 62, 14, 0.12);   // Sainte-Devote (Tribune A)
       addGrandstand(0.22, -1, 68, 15, 0.0);    // Casino Square (Tribune B)
@@ -1999,6 +2055,11 @@
         bridge.position.set(-1.0, 4.0, 0);
         yGrp.add(hull, deck, cabin, bridge); trackGroup.add(yGrp);
       }
+    } else if (circuit.id === 'spa') {
+      addGrandstand(0.968, -1, 115, 18, 0.0);  // Main Straight Gold Grandstand (outside)
+      addGrandstand(0.055, -1, 65, 16, 0.08);  // La Source Hairpin
+      addGrandstand(0.145, -1, 85, 18, 0.0);   // Eau Rouge / Raidillon Gold Grandstand
+      addGrandstand(0.85, -1, 75, 16, 0.0);    // Blanchimont
     } else {
       addGrandstand(0.94, 1, 140, 20, 0.0);
       addGrandstand(0.11, 1, 90, 20, 0.12);
@@ -2010,7 +2071,7 @@
     [0.03, 0.14, 0.27, 0.42, 0.56, 0.71, 0.85, 0.95].forEach(tVal => {
       const fp = getSplinePoint(spline, tVal), tx = fp.x + fp.nx * (barrierOffset + 24), tz = fp.y + fp.ny * (barrierOffset + 24);
       if (!isClearOfTrack(tx, tz, barrierOffset + 12)) return;
-      const fElev = (circuit.id === 'monaco') ? Math.max(1.5, getTerrainY(tx, tz)) : fp.elev;
+      const fElev = Math.max(1.5, getTerrainY(tx, tz));
       const tower = new THREE.Group(); tower.position.set(tx, fElev, tz); tower.rotation.y = -fp.angle;
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.8, 28, 8), new THREE.MeshStandardMaterial({ color: 0x334155 })); pole.position.y = 14;
       const headMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8 });
@@ -2080,7 +2141,7 @@
       const s = spline.samples[Math.floor(Math.random() * N)], side = Math.random() > 0.5 ? 1 : -1, dist = barrierOffset + 14 + Math.random() * 180;
       const tx = s.x + s.nx * dist * side, tz = s.y + s.ny * dist * side;
       if (!isClearOfTrack(tx, tz, barrierOffset + 10)) continue;
-      const gy = (circuit.id === 'monaco') ? getTerrainY(tx, tz) : 0;
+      const gy = getTerrainY(tx, tz);
       if (circuit.id === 'monaco' && gy < 1.4) continue;
       const sc = 0.85 + Math.random() * 1.1, rotY = Math.random() * Math.PI;
       dummy.position.set(tx, gy + 2.2 * sc, tz); dummy.rotation.set(0, rotY, 0); dummy.scale.set(sc, sc, sc); dummy.updateMatrix(); trunks.setMatrixAt(placed, dummy.matrix);
@@ -2968,7 +3029,7 @@
       car.lastSector = secIdx;
     }
 
-    const pSideChk = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
+    const pSideChk = (state.circuit.id === 'suzuka' || state.circuit.id === 'spa') ? 1 : -1;
     const hwChk = state.circuit.trackWidth * 0.5;
     if (!inTRange(near.t, 0.935, 0.996)) car.pitServicedThisPass = false;
     const manuallyEnteredPit = car.isPlayer && !car.inPit && !car.pitServicedThisPass && car.totalProgress > 0.5 && inTRange(near.t, 0.942, 0.974) && (near.lateral * pSideChk > hwChk + 2.0);
@@ -2993,7 +3054,7 @@
       showBanner(`🔧 ${car.code} ピットイン (${TIRE_COMPOUNDS[car.nextCompound].name})`, 'text-amber-300 border-amber-400/40');
     }
     if (car.inPit) {
-      const pSide = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
+      const pSide = (state.circuit.id === 'suzuka' || state.circuit.id === 'spa') ? 1 : -1;
       const fastLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 5.6);
       const workLaneOffset = pSide * (state.circuit.trackWidth * 0.5 + 11.7);
       const aiBoxT = car.pitBoxT || 0.963;
@@ -3090,7 +3151,7 @@
     const halfW = state.circuit.trackWidth * 0.5, absLat = Math.abs(near.lateral);
     car.onKerb = absLat > halfW - 2.5 && absLat <= halfW + 1.2;
     car.offTrack = absLat > halfW + 1.2;
-    const pSideTL = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
+    const pSideTL = (state.circuit.id === 'suzuka' || state.circuit.id === 'spa') ? 1 : -1;
     const inPitLaneAreaTL = inTRange(near.t, 0.934, 0.997) && (near.lateral * pSideTL > halfW);
     const all4Off = absLat > halfW + 2.25 && !inPitLaneAreaTL;
     if (car.offTrackCooldown > 0) car.offTrackCooldown = Math.max(0, car.offTrackCooldown - dt);
@@ -3224,7 +3285,7 @@
     const rollingDrag = car.offTrack ? 0.38 : 0.055;
 
     vFwd += (accelForce - brakeForce - dragCoeff * vFwd * Math.abs(vFwd) - rollingDrag * vFwd) * dt;
-    const pSideLimit = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
+    const pSideLimit = (state.circuit.id === 'suzuka' || state.circuit.id === 'spa') ? 1 : -1;
     const inManualPitLane = !car.crashed && inTRange(near.t, 0.948, 0.987) && (near.lateral * pSideLimit > halfW + 2.6) && (near.lateral * pSideLimit < halfW + 15.8);
     if (inManualPitLane && vFwd > 22.22) vFwd = 22.22;
     // Yellow Flag (180 km/h) & Safety Car (120 km/h) speed limiter + strict No-Overtaking
@@ -3342,7 +3403,7 @@
     const hasVisBarrier = postNear.lateral < 0 ? (curSample.hasBarrierL || sPrev.hasBarrierL || sNext.hasBarrierL) : (curSample.hasBarrierR || sPrev.hasBarrierR || sNext.hasBarrierR);
     const visBarrierOffset = postNear.lateral < 0 ? (curSample.barrierDistL || (halfW + 8.5)) : (curSample.barrierDistR || (halfW + 8.5));
     let effMaxLat = hasVisBarrier ? (visBarrierOffset - 1.25) : (halfW + 26.0);
-    const pSideLat = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
+    const pSideLat = (state.circuit.id === 'suzuka' || state.circuit.id === 'spa') ? 1 : -1;
     if (inPitSide && postNear.lateral * pSideLat > 0) effMaxLat = halfW + 15.5;
     // Solid Wire-Mesh Pit Wall Fence between main course and pit lane (t=0.948..0.988, offset=halfW+2.2)
     if (inTRange(postNear.t, 0.948, 0.988)) {
@@ -3878,7 +3939,7 @@
     scShadow.rotation.x = -Math.PI / 2; scShadow.position.y = 0.025;
     scGroup.add(scShadow);
     carMeshesGroup.add(scGroup);
-    const pSide = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
+    const pSide = (state.circuit.id === 'suzuka' || state.circuit.id === 'spa') ? 1 : -1;
     const parkT = 0.9865;
     const parkLat = pSide * (state.circuit.trackWidth * 0.5 + 14.5);
     const pp = getSplinePoint(state.spline, parkT);
@@ -3926,7 +3987,7 @@
   function updateSafetyCarAndFlags(dt) {
     if (!state.scCar && state.spline && safetyCarTemplate) buildSafetyCarEntity();
     const sc = state.scCar;
-    const pSide = (state.circuit && (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco')) ? 1 : -1;
+    const pSide = (state.circuit && (state.circuit.id === 'suzuka' || state.circuit.id === 'spa')) ? 1 : -1;
     const halfW = state.circuit ? state.circuit.trackWidth * 0.5 : 8;
     if (sc && sc.scMode === 'active') {
       state.scTimer -= dt;
@@ -4215,7 +4276,7 @@
     miniCtx.beginPath();
     let pitS = false;
     for (const sp of samples) if (inTRange(sp.t, 0.945, 0.992)) {
-      const mpSide = (state.circuit.id === 'suzuka' || state.circuit.id === 'monaco') ? 1 : -1;
+      const mpSide = (state.circuit.id === 'suzuka' || state.circuit.id === 'spa') ? 1 : -1;
       const px = (sp.x + sp.nx * mpSide * 14) * scale + ox, py = (sp.y + sp.ny * mpSide * 14) * scale + oy;
       if (!pitS) { miniCtx.moveTo(px, py); pitS = true; } else miniCtx.lineTo(px, py);
     }
