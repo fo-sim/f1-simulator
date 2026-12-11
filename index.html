@@ -653,7 +653,7 @@
     monaco: {
       id: 'monaco', name: 'Circuit de Monaco', shortName: 'MONACO GP',
       realLengthKm: 3.337, turns: 19, recordStr: '1:12.909', laps: 6,
-      trackWidth: 14.0, scale: 1.2164, hasOverpass: false,
+      trackWidth: 14.0, scale: 1.2634, hasOverpass: false,
       elevationFn: (t) => {
         let y = 2.8;
         if (t > 0.06 && t < 0.46) {
@@ -663,16 +663,16 @@
         return y;
       },
       controlPoints: [
-        [115, 372], [173, 319], [215, 271], [233, 265], [262, 280],
-        [389, 301], [513, 316], [610, 322], [669, 309], [674, 267],
-        [674, 231], [724, 195], [819, 142], [841, 140], [855, 181],
-        [878, 225], [907, 237], [915, 218], [886, 187], [883, 168],
-        [928, 165], [976, 176], [985, 199], [964, 252], [928, 314],
-        [865, 362], [771, 388], [659, 392], [532, 375], [463, 364],
-        [437, 388], [406, 390], [380, 362], [317, 339], [267, 326],
-        [241, 339], [212, 379], [186, 415], [171, 439], [139, 460],
-        [111, 470], [90, 502], [87, 540], [103, 578], [116, 599],
-        [98, 610], [53, 587], [35, 557], [48, 502], [77, 435]
+        [130, 373], [182, 315], [219, 263], [235, 256], [261, 272],
+        [373, 295], [482, 312], [569, 318], [621, 305], [625, 258],
+        [625, 219], [669, 180], [753, 122], [773, 120], [785, 165],
+        [805, 212], [831, 226], [838, 205], [812, 171], [810, 150],
+        [849, 148], [892, 159], [900, 185], [882, 242], [849, 309],
+        [794, 362], [711, 390], [612, 395], [500, 376], [438, 365],
+        [415, 390], [388, 392], [365, 362], [309, 337], [265, 323],
+        [242, 337], [217, 381], [194, 420], [180, 445], [152, 468],
+        [127, 480], [108, 515], [106, 556], [120, 598], [132, 621],
+        [115, 632], [76, 607], [60, 575], [72, 515], [97, 442]
       ],
       drsZones: [
         { detectT: 0.85, startT: 0.945, endT: 0.055, name: 'Main Straight DRS' }
@@ -1110,20 +1110,29 @@
     return tex;
   }
 
-  function buildRibbonMesh(spline, width, yOffset, material, uvScale = 0.045) {
-    const N = spline.N, halfW = width * 0.5, positions = [], uvs = [], indices = [];
+  function buildRibbonMesh(spline, width, yOffset, material, uvScale = 0.045, isMonaco = false) {
+    const N = spline.N, halfW = width * 0.5, positions = [], uvs = [], drys = [], indices = [];
     let vDist = 0;
     for (let i = 0; i <= N; i++) {
       const s = spline.samples[i % N];
       if (i > 0) { const prev = spline.samples[(i - 1) % N]; vDist += Math.hypot(s.x - prev.x, s.y - prev.y); }
+      let dry = 0.0;
+      if (isMonaco) {
+        const t = s.t;
+        if (t >= 0.466 && t <= 0.587) dry = 1.0;
+        else if (t >= 0.456 && t < 0.466) dry = (t - 0.456) / 0.010;
+        else if (t > 0.587 && t <= 0.597) dry = (0.597 - t) / 0.010;
+      }
       positions.push(s.x - s.nx * halfW, s.elev + yOffset, s.y - s.ny * halfW,
                      s.x + s.nx * halfW, s.elev + yOffset, s.y + s.ny * halfW);
       uvs.push(0, vDist * uvScale, 1, vDist * uvScale);
+      drys.push(dry, dry);
       if (i < N) { const b = i * 2; indices.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setAttribute('aDry', new THREE.Float32BufferAttribute(drys, 1));
     geo.setIndex(indices); geo.computeVertexNormals();
     const mesh = new THREE.Mesh(geo, material); mesh.receiveShadow = true;
     return mesh;
@@ -1277,7 +1286,19 @@
 
     const asphaltTex = createAsphaltTexture(circuit.kerbA, circuit.kerbB);
     const roadMat = window._roadMat = new THREE.MeshStandardMaterial({ map: asphaltTex, bumpMap: asphaltTex, bumpScale: 0.06, roughness: 0.78, metalness: 0.04, envMapIntensity: 0.25, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-    trackGroup.add(buildRibbonMesh(spline, circuit.trackWidth, 0.0, roadMat));
+    window._roadWetUniform = { value: 0.0 };
+    roadMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uWetness = window._roadWetUniform;
+      shader.vertexShader = 'attribute float aDry;\nvarying float vDry;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvDry = aDry;'
+      );
+      shader.fragmentShader = 'uniform float uWetness;\nvarying float vDry;\n' + shader.fragmentShader.replace(
+        '#include <roughnessmap_fragment>',
+        '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.78, vDry);\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.24, vDry * uWetness);'
+      );
+    };
+    trackGroup.add(buildRibbonMesh(spline, circuit.trackWidth, 0.0, roadMat, 0.045, circuit.id === 'monaco'));
 
     if (circuit.id === 'suzuka') {
       const gc = document.createElement('canvas'); gc.width = 256; gc.height = 256;
@@ -1853,10 +1874,11 @@
       const gx = sp.x + sp.nx * offset * sideSign, gz = sp.y + sp.ny * offset * sideSign;
       const yaw = -sp.angle + (sideSign > 0 ? Math.PI : 0) + yawBias;
       const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-      for (const lx of [-lenM * 0.5, -lenM * 0.25, 0, lenM * 0.25, lenM * 0.5]) {
-        for (const lz of [-depthM * 0.45, 0, depthM * 0.45]) {
+      const gsClearR = barrierOffset + (circuit.id === 'monaco' ? 6.5 : 4.5);
+      for (const lx of [-lenM * 0.52, -lenM * 0.25, 0, lenM * 0.25, lenM * 0.52]) {
+        for (const lz of [-depthM * 0.52, 0, depthM * 0.52]) {
           const wx = gx + lx * cosY + lz * sinY, wz = gz - lx * sinY + lz * cosY;
-          if (!isClearOfTrack(wx, wz, barrierOffset + 4)) return;
+          if (!isClearOfTrack(wx, wz, gsClearR)) return;
         }
       }
       const gyStand = Math.max(1.5, getTerrainY(gx, gz));
@@ -1980,14 +2002,14 @@
       const fairMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
       const fairBalcMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
       const fairGrp = new THREE.Group();
-      fairGrp.position.set(fairSp.x + fairSp.nx * 4.0, fairSp.elev + 7.2, fairSp.y + fairSp.ny * 4.0);
+      fairGrp.position.set(fairSp.x, fairSp.elev + 7.5, fairSp.y);
       fairGrp.rotation.y = -fairSp.angle;
-      const fairBody = new THREE.Mesh(new THREE.BoxGeometry(115, 22, 26), fairMat);
-      fairBody.position.y = 11; fairBody.castShadow = true; fairBody.receiveShadow = true;
+      const fairBody = new THREE.Mesh(new THREE.BoxGeometry(74, 20, 20), fairMat);
+      fairBody.position.y = 10; fairBody.castShadow = true; fairBody.receiveShadow = true;
       fairGrp.add(fairBody);
-      for (let fl = 1; fl <= 6; fl++) {
-        const balc = new THREE.Mesh(new THREE.BoxGeometry(116, 0.7, 27.6), fairBalcMat);
-        balc.position.y = fl * 3.2; fairGrp.add(balc);
+      for (let fl = 1; fl <= 5; fl++) {
+        const balc = new THREE.Mesh(new THREE.BoxGeometry(75, 0.7, 21.4), fairBalcMat);
+        balc.position.y = fl * 3.4; fairGrp.add(balc);
       }
       trackGroup.add(fairGrp);
 
@@ -1996,8 +2018,9 @@
       const casMat = new THREE.MeshStandardMaterial({ color: 0xf5ebd6, roughness: 0.68 });
       const casDomeMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, metalness: 0.35, roughness: 0.45 });
       const casGrp = new THREE.Group();
-      const casY = getTerrainY(casSp.x - casSp.nx * 36, casSp.y - casSp.ny * 36);
-      casGrp.position.set(casSp.x - casSp.nx * 36, casY, casSp.y - casSp.ny * 36);
+      const casX = casSp.x - casSp.nx * 40, casZ = casSp.y - casSp.ny * 40;
+      const casY = getTerrainY(casX, casZ);
+      casGrp.position.set(casX, casY, casZ);
       casGrp.rotation.y = -casSp.angle;
       const casMain = new THREE.Mesh(new THREE.BoxGeometry(52, 16, 28), casMat);
       casMain.position.y = 8; casMain.castShadow = true;
@@ -2008,7 +2031,7 @@
       const casCenterRoof = new THREE.Mesh(new THREE.BoxGeometry(20, 4.5, 22), casDomeMat);
       casCenterRoof.position.set(0, 18, 0);
       casGrp.add(casMain, casDome1, casDome2, casCenterRoof);
-      trackGroup.add(casGrp);
+      if (isClearOfTrack(casX, casZ, barrierOffset + 18)) trackGroup.add(casGrp);
 
       // Authentic Monte Carlo Belle Epoque & Riviera Balcony Apartment Buildings (~190 buildings)
       const makeFacadeTex = (wallHex, winHex, balcHex) => {
@@ -2045,7 +2068,17 @@
         if (!isClearOfTrack(bx, bz, barrierOffset + 12)) continue;
         const gy = getTerrainY(bx, bz);
         if (gy < 1.35) continue;
-        const bw = 16 + (bi % 4) * 5.0, bd = 14 + (bi % 3) * 4.5, bh = 18 + (bi % 6) * 6.8 + tier * 6;
+        const bw = 15 + (bi % 4) * 4.5, bd = 13 + (bi % 3) * 4.0, bh = 18 + (bi % 6) * 6.8 + tier * 6;
+        const cB = Math.cos(-sp.angle), sB = Math.sin(-sp.angle);
+        let bldgClear = true;
+        for (const ox of [-bw * 0.55, 0, bw * 0.55]) {
+          for (const oz of [-bd * 0.55, 0, bd * 0.55]) {
+            const wx = bx + ox * cB + oz * sB, wz = bz - ox * sB + oz * cB;
+            if (!isClearOfTrack(wx, wz, barrierOffset + 6.0)) { bldgClear = false; break; }
+          }
+          if (!bldgClear) break;
+        }
+        if (!bldgClear) continue;
         const bMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), bldgMats[bi % bldgMats.length]);
         bMesh.position.set(bx, gy + bh * 0.5 - 1.5, bz);
         bMesh.rotation.y = -sp.angle;
@@ -3276,23 +3309,31 @@
       }
       avgGripFactor += tFactor * (0.75 + 0.25 * (car.tireWear[i] / 100));
     }
-    const wWet = state.trackWetness || 0;
-    const rainPenalty = (state.rainIntensity || 0) * 0.12;
+    let tunnelDryBlend = 0.0;
+    if (state.circuit && state.circuit.id === 'monaco') {
+      const tt = car.trackT;
+      if (tt >= 0.466 && tt <= 0.587) tunnelDryBlend = 1.0;
+      else if (tt >= 0.456 && tt < 0.466) tunnelDryBlend = (tt - 0.456) / 0.010;
+      else if (tt > 0.587 && tt <= 0.597) tunnelDryBlend = (0.597 - tt) / 0.010;
+    }
+    const wWet = (state.trackWetness || 0) * (1.0 - tunnelDryBlend);
+    const effRain = (state.rainIntensity || 0) * (1.0 - tunnelDryBlend);
+    const rainPenalty = effRain * 0.14;
     let wetGripMult = 1.0;
     if (car.compound === 'INTER') {
       wetGripMult = wWet < 0.12 ? 0.72 : (wWet <= 0.72 ? 1.16 : 0.90);
     } else if (car.compound === 'WET') {
       wetGripMult = wWet < 0.20 ? 0.58 : (wWet < 0.55 ? 1.00 : 1.20);
     } else if (car.compound === 'SOFT') {
-      wetGripMult = wWet < 0.06 ? 1.0 : Math.max(0.22, 1.0 - wWet * 1.15 - rainPenalty * 1.4);
+      wetGripMult = wWet < 0.06 ? 1.0 : Math.max(0.20, 1.0 - wWet * 1.18 - rainPenalty * 1.45);
     } else if (car.compound === 'MEDIUM') {
-      wetGripMult = wWet < 0.08 ? 1.0 : Math.max(0.32, 1.0 - wWet * 0.85 - rainPenalty * 1.0);
+      wetGripMult = wWet < 0.08 ? 1.0 : Math.max(0.26, 1.0 - wWet * 0.95 - rainPenalty * 1.15);
     } else {
-      wetGripMult = wWet < 0.10 ? 1.0 : Math.max(0.46, 1.0 - wWet * 0.48 - rainPenalty * 0.5);
+      wetGripMult = wWet < 0.10 ? 1.0 : Math.max(0.36, 1.0 - wWet * 0.65 - rainPenalty * 0.75);
     }
     const surfaceMult = car.offTrack ? Math.max(0.40, 0.58 - wWet * 0.20) : 1.0;
     avgGripFactor = (avgGripFactor / 4) * comp.grip * wetGripMult * surfaceMult;
-    const gripNorm = Math.max(0.35, Math.min(1.52, avgGripFactor));
+    const gripNorm = Math.max(0.22, Math.min(1.52, avgGripFactor));
 
     const fwdX = Math.cos(car.angle), fwdY = Math.sin(car.angle), rightX = -fwdY, rightY = fwdX;
     let vFwd = car.vx * fwdX + car.vy * fwdY, vLat = car.vx * rightX + car.vy * rightY;
@@ -3303,7 +3344,9 @@
 
     const ersBoost = car.ersDeploying ? (effectiveMode === 3 ? 1.28 : (effectiveMode === 2 ? 1.14 : 1.06)) : 1.0;
     const tractionMult = Math.min(1.18, 0.52 + 0.48 * gripNorm);
-    const brakeGripMult = Math.min(1.22, 0.46 + 0.56 * gripNorm);
+    const isNonWetTire = (car.compound !== 'INTER' && car.compound !== 'WET');
+    const wetBrakePenalty = (isNonWetTire && wWet > 0.14) ? Math.max(0.36, 1.0 - wWet * (car.compound === 'SOFT' ? 0.68 : (car.compound === 'MEDIUM' ? 0.58 : 0.44)) - (brake > 0.65 ? 0.14 : 0)) : 1.0;
+    const brakeGripMult = Math.min(1.22, (0.34 + 0.64 * gripNorm) * wetBrakePenalty);
     const wantOverboost = !!(car.isPlayer && touch.gasOverboost);
     const vKmhNow = Math.max(0, vFwd * 3.6);
     const highSpdFactor = (!wantOverboost && vKmhNow > 200) ? Math.max(0.56, 1.0 - ((Math.min(vKmhNow, 300) - 200) / 100) * 0.44) : 1.0;
@@ -3412,18 +3455,21 @@
     const aiCornerGripBonus = !car.isPlayer ? Math.max(1.0, Math.min(isMonPhys ? 1.42 : 1.32, (car.cornerSkill || 1.0) * (isMonPhys ? 1.02 : 0.94))) : 1.0;
     const turnGripMult = Math.min(1.26, 0.48 + 0.55 * gripNorm) * aiCornerGripBonus;
     let turnRate = car.steerAngle * Math.min(1, Math.abs(vFwd) / 10) * (vFwd >= 0 ? 1 : -1) * (car.drsActive ? 0.88 : 1.0) * turnGripMult;
-    const isWetRoad = wWet > 0.22 || (state.rainIntensity || 0) > 0.25;
-    if (car.isPlayer && isWetRoad && car.compound === 'SOFT' && !(car.spinTimer > 0) && brake > 0.55 && Math.abs(steerInput) > 0.55 && Math.abs(vFwd) > 18) {
-      car.spinTimer = 1.25;
-      car.spinDir = Math.sign(steerInput) || 1;
-      showBanner('🌧 雨天ソフトタイヤでスピン！ (WET SLICK SPIN)', 'text-sky-300 border-sky-400 animate-pulse-fast');
+    const isWetRoad = wWet > 0.20 || effRain > 0.25;
+    const hardBrakeSlip = (car.compound === 'SOFT' && brake > 0.48 && (Math.abs(steerInput) > 0.38 || (wWet > 0.42 && brake > 0.72)))
+      || (car.compound === 'MEDIUM' && brake > 0.65 && (Math.abs(steerInput) > 0.35 || (wWet > 0.42 && brake > 0.78)))
+      || (car.compound === 'HARD' && wWet > 0.40 && brake > 0.78 && Math.abs(steerInput) > 0.48);
+    if (car.isPlayer && isWetRoad && hardBrakeSlip && !(car.spinTimer > 0) && Math.abs(vFwd) > 16) {
+      car.spinTimer = 1.35;
+      car.spinDir = Math.sign(steerInput) || (Math.random() > 0.5 ? 1 : -1);
+      showBanner(`🌧 雨天${car.compound}タイヤでスリップスピン！`, 'text-sky-300 border-sky-400 animate-pulse-fast');
     }
-    if (car.spinTimer > 0) {
+    const preSpinVx = car.vx, preSpinVy = car.vy;
+    const wasSpinning = car.spinTimer > 0;
+    if (wasSpinning) {
       car.spinTimer = Math.max(0, car.spinTimer - dt);
-      const spFrac = Math.min(1, car.spinTimer / 0.9);
-      turnRate += (car.spinDir || 1) * 6.4 * spFrac;
-      vFwd *= Math.exp(-3.4 * dt);
-      if (Math.abs(vFwd) < 1.5 && car.spinTimer < 0.25) vFwd = 0;
+      const spFrac = Math.min(1, car.spinTimer / 0.95);
+      turnRate += (car.spinDir || 1) * 6.8 * spFrac;
     }
     car.angle += turnRate * dt;
 
@@ -3431,8 +3477,15 @@
     const slipBefore = Math.abs(vLat);
     vLat *= Math.exp(-6.4 * avgGripFactor * downforce * aiCornerGripBonus * dt);
 
-    const nFwdX = Math.cos(car.angle), nFwdY = Math.sin(car.angle), nRightX = -nFwdY, nRightY = nFwdX;
-    car.vx = nFwdX * vFwd + nRightX * vLat; car.vy = nFwdY * vFwd + nRightY * vLat;
+    if (wasSpinning) {
+      // Slide forward along pre-spin momentum while spinning body around!
+      const slideDamp = Math.exp(-0.92 * dt);
+      car.vx = preSpinVx * slideDamp;
+      car.vy = preSpinVy * slideDamp;
+    } else {
+      const nFwdX = Math.cos(car.angle), nFwdY = Math.sin(car.angle), nRightX = -nFwdY, nRightY = nFwdX;
+      car.vx = nFwdX * vFwd + nRightX * vLat; car.vy = nFwdY * vFwd + nRightY * vLat;
+    }
     car.x += car.vx * dt; car.y += car.vy * dt;
 
     const inPitSide = inTRange(car.trackT, 0.940, 0.995);
@@ -4493,6 +4546,7 @@
         else state.trackWetness = Math.max(0, state.trackWetness - (state.weatherPhase === 'CLOUDY' ? 0.0042 : 0.0068) * dt);
 
         if (window._roadMat) { window._roadMat.roughness = 0.78 - state.trackWetness * 0.60; window._roadMat.envMapIntensity = 0.25 + state.trackWetness * 1.9; }
+        if (window._roadWetUniform) window._roadWetUniform.value = state.trackWetness || 0;
         if (window._cloudGroup && window._cloudMat) {
           const ct = performance.now() * 0.001;
           const wpNow = state.weatherPhase || 'DRY';
