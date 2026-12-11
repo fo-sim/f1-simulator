@@ -653,26 +653,26 @@
     monaco: {
       id: 'monaco', name: 'Circuit de Monaco', shortName: 'MONACO GP',
       realLengthKm: 3.337, turns: 19, recordStr: '1:12.909', laps: 6,
-      trackWidth: 14.0, scale: 1.0269, hasOverpass: false,
+      trackWidth: 14.0, scale: 1.2164, hasOverpass: false,
       elevationFn: (t) => {
         let y = 2.8;
-        if (t > 0.06 && t < 0.45) {
-          const u = (t - 0.06) / 0.39;
+        if (t > 0.06 && t < 0.46) {
+          const u = (t - 0.06) / 0.40;
           y += Math.pow(Math.sin(u * Math.PI), 1.35) * 38.5;
         }
         return y;
       },
       controlPoints: [
-        [115, 360], [210, 225], [265, 148], [285, 132], [308, 154],
-        [435, 252], [565, 350], [640, 412], [695, 434], [718, 398],
-        [714, 328], [744, 290], [840, 260], [925, 232], [945, 244],
-        [912, 295], [858, 378], [852, 415], [886, 420], [938, 342],
-        [960, 336], [986, 378], [988, 402], [938, 444], [845, 484],
-        [728, 492], [612, 462], [508, 405], [480, 384], [458, 420],
-        [432, 422], [405, 386], [350, 322], [316, 282], [292, 282],
-        [266, 324], [246, 358], [238, 388], [212, 424], [176, 442],
-        [136, 432], [118, 458], [115, 512], [122, 562], [136, 598],
-        [125, 616], [96,  605], [40,  550], [28,  520], [52,  475]
+        [115, 372], [173, 319], [215, 271], [233, 265], [262, 280],
+        [389, 301], [513, 316], [610, 322], [669, 309], [674, 267],
+        [674, 231], [724, 195], [819, 142], [841, 140], [855, 181],
+        [878, 225], [907, 237], [915, 218], [886, 187], [883, 168],
+        [928, 165], [976, 176], [985, 199], [964, 252], [928, 314],
+        [865, 362], [771, 388], [659, 392], [532, 375], [463, 364],
+        [437, 388], [406, 390], [380, 362], [317, 339], [267, 326],
+        [241, 339], [212, 379], [186, 415], [171, 439], [139, 460],
+        [111, 470], [90, 502], [87, 540], [103, 578], [116, 599],
+        [98, 610], [53, 587], [35, 557], [48, 502], [77, 435]
       ],
       drsZones: [
         { detectT: 0.85, startT: 0.945, endT: 0.055, name: 'Main Straight DRS' }
@@ -1414,7 +1414,7 @@
         const sA = spline.samples[(i + 6) % N], sB = spline.samples[(i - 6 + N) % N];
         let cAng = sA.angle - sB.angle; while (cAng > Math.PI) cAng -= Math.PI * 2; while (cAng < -Math.PI) cAng += Math.PI * 2;
         const isOutsideCurve = Math.abs(cAng) > 0.08 && (cAng * sideSign < 0);
-        const inMonacoTunnel = (circuit.id === 'monaco' && inTRange(s.t, 0.450, 0.550));
+        const inMonacoTunnel = (circuit.id === 'monaco' && inTRange(s.t, 0.462, 0.590));
         const extraRunoff = inMonacoTunnel ? -0.4 : (circuit.id === 'monaco' ? (isOutsideCurve ? Math.min(4.0, Math.abs(cAng) * 8.0) : 0) : (isOutsideCurve ? Math.min(12.5, Math.abs(cAng) * 26.0) : 0));
         let bridgeBlend = 0;
         if (circuit.hasOverpass) {
@@ -1465,7 +1465,7 @@
         }
         for (let i = 0; i < N; i++) {
           const s = spline.samples[i % N];
-          if (inTRange(s.t, 0.450, 0.550)) continue;
+          if (inTRange(s.t, 0.462, 0.590)) continue;
           if (valid[i] && valid[i + 1]) {
             const dx = cfPos[(i + 1) * 6] - cfPos[i * 6], dz = cfPos[(i + 1) * 6 + 2] - cfPos[i * 6 + 2];
             if (dx * s.tx + dz * s.ty > 0.2) { const b = i * 2; cfIdx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
@@ -1493,7 +1493,7 @@
       for (let i = 0; i <= N; i++) {
         const s = spline.samples[i % N];
         if (i > 0) { const prev = spline.samples[(i - 1) % N]; vDist += Math.hypot(s.x - prev.x, s.y - prev.y); }
-        const inMonTun = (circuit.id === 'monaco' && inTRange(s.t, 0.452, 0.548));
+        const inMonTun = (circuit.id === 'monaco' && inTRange(s.t, 0.462, 0.590));
         const outL = inMonTun ? (circuit.trackWidth * 0.5 + 5.1) : ((s.barrierDistL || barrierOffset) + (circuit.id === 'monaco' ? 0.5 : 1.5));
         const outR = inMonTun ? (circuit.trackWidth * 0.5 + 5.1) : ((s.barrierDistR || barrierOffset) + (circuit.id === 'monaco' ? 0.5 : 1.5));
         const yV = s.elev - 0.035;
@@ -1910,7 +1910,7 @@
       const tunRoofGrass = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.9, side: THREE.DoubleSide });
       const tunLightMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb, side: THREE.DoubleSide });
       const tunMarkerMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide });
-      const tStart = Math.floor(0.455 * N), tEnd = Math.floor(0.545 * N), tunHW = circuit.trackWidth * 0.5 + 4.8;
+      const tStart = Math.floor(0.465 * N), tEnd = Math.floor(0.588 * N), tunHW = circuit.trackWidth * 0.5 + 4.8;
       const tWallLP = [], tWallLI = [], tWallRP = [], tWallRI = [], tCeilP = [], tCeilI = [];
       const tExtP = [], tExtI = [], tTopP = [], tTopI = [];
       let tc = 0;
@@ -1976,7 +1976,7 @@
       );
 
       // Fairmont Monte Carlo Hotel sitting directly above the Tunnel (iconic white/cream 7-story tiered Riviera resort)
-      const fairSp = getSplinePoint(spline, 0.50);
+      const fairSp = getSplinePoint(spline, 0.525);
       const fairMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
       const fairBalcMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.7 });
       const fairGrp = new THREE.Group();
@@ -3352,25 +3352,25 @@
       }
       // Penalty for overtaking another active car while Safety Car is deployed
       if (state.scActive && car.isPlayer && state.phase === 'racing' && !car.inPit && !car.crashed && state.yellowOrder && state.yellowOrder.length) {
-        const myOrd = state.yellowOrder.indexOf(car.id);
+        let myOrd = state.yellowOrder.indexOf(car.id);
         if (myOrd > 0) {
           for (let oi = myOrd - 1; oi >= 0; oi--) {
             const cand = state.cars.find(c => c.id === state.yellowOrder[oi]);
             if (!cand || cand.crashed || cand.inPit) continue;
-            if (car.totalProgress > cand.totalProgress + 0.0012 && Math.hypot(cand.x - car.x, cand.y - car.y) < 55) {
+            if (car.totalProgress > cand.totalProgress + 0.0005 && Math.hypot(cand.x - car.x, cand.y - car.y) < 95) {
               state.yellowOrder[myOrd] = cand.id;
               state.yellowOrder[oi] = car.id;
+              myOrd = oi;
               if ((car.scOvertakeCooldown || 0) <= 0) {
-                car.scOvertakeCooldown = 3.5;
-                issueTrackPenalty(car, '⚠ SC中の追い越し！ +5秒ペナルティ');
+                car.scOvertakeCooldown = 1.8;
+                issueTrackPenalty(car, '⚠ SC中の他車追い越し！ +5秒ペナルティ');
               }
-              break;
             }
           }
         }
       }
-      // Decelerate smoothly as car approaches the Safety Car so it can catch up but never overtake it
-      if (state.scActive && state.scCar && state.scCar.scMode === 'active' && !car.inPit) {
+      // Decelerate smoothly as car approaches the Safety Car so it can catch up but AI never overtakes it
+      if (state.scActive && state.scCar && (state.scCar.scMode === 'active' || state.scCar.scMode === 'retiring') && !car.inPit) {
         let scGapT = state.scCar.trackT - car.trackT;
         if (scGapT < -0.5) scGapT += 1;
         if (scGapT > 0.5) scGapT -= 1;
@@ -3379,16 +3379,19 @@
           else if (car.wasBehindSc && scGapT < -0.0008 && scGapT > -0.05 && Math.hypot(state.scCar.x - car.x, state.scCar.y - car.y) < 65) {
             car.wasBehindSc = false;
             if ((car.scOvertakeCooldown || 0) <= 0) {
-              car.scOvertakeCooldown = 3.5;
+              car.scOvertakeCooldown = 2.0;
               issueTrackPenalty(car, '⚠ セーフティカー追い越し！ +5秒ペナルティ');
             }
           }
         }
-        if (scGapT > -0.003 && scGapT < 0.015) {
+        if (!car.isPlayer && scGapT > -0.045 && scGapT < 0.018) {
+          const scCap = scGapT <= 0.0035 ? Math.max(8, scBaseSpd * 0.62) : (scBaseSpd * 0.90 + Math.max(0, scGapT - 0.0035) * 320);
+          if (vFwd > scCap) vFwd = Math.max(scCap, vFwd - 38.0 * dt);
+        } else if (car.isPlayer && scGapT > -0.003 && scGapT < 0.015) {
           const approachFrac = Math.max(0, Math.min(1, (scGapT - 0.0018) / (0.015 - 0.0018)));
           const scMaxV = scGapT < 0.0018 ? Math.max(10, scBaseSpd * 0.84) : (scBaseSpd * 0.96 + approachFrac * 8.5);
           if (vFwd > scMaxV) vFwd = Math.max(scMaxV, vFwd - 24.0 * dt);
-          if (car.isPlayer && scGapT < 0.0045 && (state.raceTime - (state.lastNoPassWarn || 0)) > 2.0) {
+          if (scGapT < 0.0045 && (state.raceTime - (state.lastNoPassWarn || 0)) > 2.0) {
             state.lastNoPassWarn = state.raceTime;
             showBanner('🟠 セーフティカー追越禁止！', 'text-amber-300 border-amber-400 animate-pulse-fast');
           }
@@ -3622,7 +3625,13 @@
     const rhythm = 1.0 + 0.025 * Math.sin(state.raceTime * 0.18 + (car.paceSeed || 0));
     const cMult = (isMonaco ? Math.min(1.20, car.cornerSkill || 1.0) : (car.cornerSkill || 1.0)) * rhythm * (0.55 + 0.45 * aiGripFactor);
     let baseTarget = cornerAngle > 0.65 ? (isMonaco ? 19.5 : 27) * cMult : (cornerAngle > 0.42 ? (isMonaco ? 28.5 : 49) * cMult : (cornerAngle > 0.20 ? (isMonaco ? 51 : 80) * cMult : (isMonaco ? 90 : 108) * (0.98 + (car.skill - 0.9) * 0.55) * rhythm));
-    if (state.scActive) baseTarget = Math.min(baseTarget, ((state.scCar && state.scCar.speed) ? state.scCar.speed : 34.0) + 8.0); else if (state.flag === 'YELLOW') baseTarget = Math.min(baseTarget, 58.0);
+    if (state.scActive) {
+      const scSp = (state.scCar && state.scCar.speed) ? state.scCar.speed : 34.0;
+      let aiScGap = state.scCar ? (state.scCar.trackT - car.trackT) : 0.05;
+      if (aiScGap < -0.5) aiScGap += 1; if (aiScGap > 0.5) aiScGap -= 1;
+      const scAiTarget = (aiScGap > -0.045 && aiScGap < 0.016) ? (aiScGap < 0.004 ? scSp * 0.65 : scSp * 0.92) : (scSp + 6.0);
+      baseTarget = Math.min(baseTarget, scAiTarget);
+    } else if (state.flag === 'YELLOW') baseTarget = Math.min(baseTarget, 58.0);
     const speedErr = baseTarget - car.speed;
     const useErs = car.ersBattery > (30 - (car.ersAggro || 0.5) * 20) && cornerAngle < 0.14 && car.speed > 32;
     updateCarPhysics(car, dt, speedErr > 0 ? Math.min(1, speedErr * 0.45) : 0.0, speedErr < -4 ? Math.min(0.95, (-speedErr - 4) * 0.14) : 0.0,
