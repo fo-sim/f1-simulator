@@ -2897,8 +2897,8 @@
             name: isHostCar ? 'Host Player' : ai.name,
             isPlayer: false,
             livery: ai.livery, color: ai.color, accentHex: ai.accentHex,
-            skill: ai.skill * (config.difficulty === 'EASY' ? 0.93 : (config.difficulty === 'PRO' ? 1.11 : (config.difficulty === 'LEGEND' ? 1.18 : 1.04))),
-            cornerSkill: ai.corner * (config.difficulty === 'EASY' ? 0.93 : (config.difficulty === 'PRO' ? 1.11 : (config.difficulty === 'LEGEND' ? 1.18 : 1.04))),
+            skill: ai.skill * (config.difficulty === 'EASY' ? 1.02 : (config.difficulty === 'PRO' ? (aiIdx < 3 ? 1.34 : 1.20) : (config.difficulty === 'LEGEND' ? (aiIdx < 3 ? 1.45 : 1.42) : 1.14))),
+            cornerSkill: ai.corner * (config.difficulty === 'EASY' ? 1.02 : (config.difficulty === 'PRO' ? (aiIdx < 3 ? 1.34 : 1.20) : (config.difficulty === 'LEGEND' ? (aiIdx < 3 ? 1.45 : 1.42) : 1.14))),
             lineBias: ai.line, ersAggro: ai.ersRate,
             compound: state.weatherPhase === 'HEAVY RAIN' ? 'WET' : (state.weatherPhase === 'RAIN' ? 'INTER' : (i % 3 === 0 ? 'SOFT' : (i % 3 === 1 ? 'MEDIUM' : 'HARD'))),
             startT, gridSide
@@ -3370,7 +3370,8 @@
     const puncturePull = car.punctured ? (car.punctureSide * 0.22 + Math.sin(state.raceTime * 36) * 0.10) : 0;
     car.steerAngle += ((steerInput * maxSteer + impactJitter + puncturePull) - car.steerAngle) * (1 - Math.exp(-9.5 * dt));
 
-    const turnGripMult = Math.min(1.26, 0.48 + 0.55 * gripNorm);
+    const aiCornerGripBonus = !car.isPlayer ? Math.max(1.0, Math.min(1.32, (car.cornerSkill || 1.0) * 0.94)) : 1.0;
+    const turnGripMult = Math.min(1.26, 0.48 + 0.55 * gripNorm) * aiCornerGripBonus;
     let turnRate = car.steerAngle * Math.min(1, Math.abs(vFwd) / 10) * (vFwd >= 0 ? 1 : -1) * (car.drsActive ? 0.88 : 1.0) * turnGripMult;
     const isWetRoad = wWet > 0.22 || (state.rainIntensity || 0) > 0.25;
     if (car.isPlayer && isWetRoad && car.compound === 'SOFT' && !(car.spinTimer > 0) && brake > 0.55 && Math.abs(steerInput) > 0.55 && Math.abs(vFwd) > 18) {
@@ -3389,7 +3390,7 @@
 
     const downforce = 1 + 0.85 * speedNorm * speedNorm * (car.drsActive ? 0.84 : 1.0);
     const slipBefore = Math.abs(vLat);
-    vLat *= Math.exp(-6.4 * avgGripFactor * downforce * dt);
+    vLat *= Math.exp(-6.4 * avgGripFactor * downforce * aiCornerGripBonus * dt);
 
     const nFwdX = Math.cos(car.angle), nFwdY = Math.sin(car.angle), nRightX = -nFwdY, nRightY = nFwdX;
     car.vx = nFwdX * vFwd + nRightX * vLat; car.vy = nFwdY * vFwd + nRightY * vLat;
@@ -3567,8 +3568,8 @@
     const p1 = getSplinePoint(state.spline, car.trackT + lookAhead), p2 = getSplinePoint(state.spline, car.trackT + lookAhead * 2.2);
     let diff = Math.atan2(p1.y + p1.ny * car.aiTargetOffset - car.y, p1.x + p1.nx * car.aiTargetOffset - car.x) - car.angle;
     while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
-    const rawSteer = Math.max(-1, Math.min(1, diff * 2.2));
-    car.aiSteerSmooth = (car.aiSteerSmooth || 0) + (rawSteer - (car.aiSteerSmooth || 0)) * Math.min(1, 10 * dt);
+    const rawSteer = Math.max(-1, Math.min(1, diff * 2.6));
+    car.aiSteerSmooth = (car.aiSteerSmooth || 0) + (rawSteer - (car.aiSteerSmooth || 0)) * Math.min(1, 13 * dt);
     let cornerAngle = Math.abs(p2.angle - p1.angle); if (cornerAngle > Math.PI) cornerAngle = Math.PI * 2 - cornerAngle;
     const aiComp = TIRE_COMPOUNDS[car.compound];
     const aiWet = state.trackWetness || 0;
@@ -3580,11 +3581,11 @@
     const rhythm = 1.0 + 0.025 * Math.sin(state.raceTime * 0.18 + (car.paceSeed || 0));
     const cMult = (car.cornerSkill || 1.0) * rhythm * (0.55 + 0.45 * aiGripFactor);
     const isMonaco = state.circuit && state.circuit.id === 'monaco';
-    let baseTarget = cornerAngle > 0.68 ? 22 * cMult : (cornerAngle > 0.45 ? (isMonaco ? 31 : 41) * cMult : (cornerAngle > 0.22 ? (isMonaco ? 56 : 69) * cMult : 99 * (0.97 + (car.skill - 0.9) * 0.55) * rhythm));
+    let baseTarget = cornerAngle > 0.68 ? 27 * cMult : (cornerAngle > 0.45 ? (isMonaco ? 37 : 49) * cMult : (cornerAngle > 0.22 ? (isMonaco ? 65 : 80) * cMult : 108 * (0.98 + (car.skill - 0.9) * 0.55) * rhythm));
     if (state.scActive) baseTarget = Math.min(baseTarget, ((state.scCar && state.scCar.speed) ? state.scCar.speed : 34.0) + 8.0); else if (state.flag === 'YELLOW') baseTarget = Math.min(baseTarget, 58.0);
     const speedErr = baseTarget - car.speed;
-    const useErs = car.ersBattery > (45 - (car.ersAggro || 0.5) * 25) && cornerAngle < 0.1 && car.speed > 60;
-    updateCarPhysics(car, dt, speedErr > 0 ? Math.min(1, speedErr * 0.15) : 0.0, speedErr < -6 ? Math.min(0.9, (-speedErr - 6) * 0.1) : 0.0,
+    const useErs = car.ersBattery > (30 - (car.ersAggro || 0.5) * 20) && cornerAngle < 0.14 && car.speed > 32;
+    updateCarPhysics(car, dt, speedErr > 0 ? Math.min(1, speedErr * 0.45) : 0.0, speedErr < -4 ? Math.min(0.95, (-speedErr - 4) * 0.14) : 0.0,
       car.aiSteerSmooth, car.drsArmed && cornerAngle < 0.12, useErs);
   }
 
