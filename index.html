@@ -783,13 +783,13 @@
     let bestIdx = Math.round(((prevT % 1) + 1) % 1 * N) % N;
     let bestDist = Infinity;
     const anchorIdx = bestIdx;
-    for (let offset = -14; offset <= 14; offset++) {
+    for (let offset = -10; offset <= 10; offset++) {
       const idx = (anchorIdx + offset + N) % N, s = spline.samples[idx];
       const d2 = (x - s.x) ** 2 + (y - s.y) ** 2;
       if (d2 < bestDist) { bestDist = d2; bestIdx = idx; }
     }
-    if (bestDist > 625) {
-      for (let offset = -36; offset <= 36; offset++) {
+    if (bestDist > 900) {
+      for (let offset = -28; offset <= 28; offset++) {
         const idx = (anchorIdx + offset + N) % N, s = spline.samples[idx];
         const d2 = (x - s.x) ** 2 + (y - s.y) ** 2;
         if (d2 < bestDist) { bestDist = d2; bestIdx = idx; }
@@ -1512,22 +1512,32 @@
       let vDist = 0;
       const [oS_v, oE_v] = circuit.hasOverpass ? circuit.overpassT : [-1, -1];
       for (let i = 0; i <= N; i++) {
-        const s = spline.samples[i % N];
-        if (i > 0) { const prev = spline.samples[(i - 1) % N]; vDist += Math.hypot(s.x - prev.x, s.y - prev.y); }
+        const s = spline.samples[i % N], sNext = spline.samples[(i + 1) % N], sPrev = spline.samples[(i - 1 + N) % N];
+        if (i > 0) vDist += Math.hypot(s.x - sPrev.x, s.y - sPrev.y);
+        // Clamp inner-curve verge width to local radius of curvature so hairpin insides never fold over or create bumps
+        let dAng = sNext.angle - sPrev.angle; while (dAng > Math.PI) dAng -= Math.PI * 2; while (dAng < -Math.PI) dAng += Math.PI * 2;
+        const dsLocal = Math.hypot(sNext.x - sPrev.x, sNext.y - sPrev.y) || 4.0;
+        const curv = Math.abs(dAng) / dsLocal;
+        const maxRad = curv > 0.015 ? Math.max(hwV + 0.8, (1.0 / curv) * 0.88) : 999;
         const inMonTun = (circuit.id === 'monaco' && inTRange(s.t, 0.462, 0.590));
-        const outL = inMonTun ? (circuit.trackWidth * 0.5 + 5.1) : ((s.barrierDistL || barrierOffset) + (circuit.id === 'monaco' ? 0.5 : 1.5));
-        const outR = inMonTun ? (circuit.trackWidth * 0.5 + 5.1) : ((s.barrierDistR || barrierOffset) + (circuit.id === 'monaco' ? 0.5 : 1.5));
+        let outL = inMonTun ? (circuit.trackWidth * 0.5 + 5.1) : ((s.barrierDistL || barrierOffset) + (circuit.id === 'monaco' ? 0.5 : 1.5));
+        let outR = inMonTun ? (circuit.trackWidth * 0.5 + 5.1) : ((s.barrierDistR || barrierOffset) + (circuit.id === 'monaco' ? 0.5 : 1.5));
+        if (dAng < 0) outL = Math.min(outL, maxRad); else if (dAng > 0) outR = Math.min(outR, maxRad);
         const yV = s.elev - 0.035;
         vLP.push(s.x - s.nx * outL, yV, s.y - s.ny * outL, s.x - s.nx * hwV, yV, s.y - s.ny * hwV);
         vRP.push(s.x + s.nx * hwV, yV, s.y + s.ny * hwV, s.x + s.nx * outR, yV, s.y + s.ny * outR);
         vLU.push(0, vDist * 0.07, 1, vDist * 0.07);
         vRU.push(0, vDist * 0.07, 1, vDist * 0.07);
+      }
+      for (let i = 0; i < N; i++) {
+        const s = spline.samples[i % N];
         const onOverpass = circuit.hasOverpass && inTRange(s.t, oS_v - 0.008, oE_v + 0.008);
-        if (i < N && !onOverpass) {
-          const b = i * 2;
-          vLI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-          vRI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-        }
+        if (onOverpass) continue;
+        const b = i * 2;
+        const dxL = vLP[(i + 1) * 6] - vLP[i * 6], dzL = vLP[(i + 1) * 6 + 2] - vLP[i * 6 + 2];
+        if (dxL * s.tx + dzL * s.ty > 0.02) vLI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        const dxR = vRP[(i + 1) * 6 + 3] - vRP[i * 6 + 3], dzR = vRP[(i + 1) * 6 + 5] - vRP[i * 6 + 5];
+        if (dxR * s.tx + dzR * s.ty > 0.02) vRI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
       }
       const addVerge = (pos, uv, idx) => {
         const g = new THREE.BufferGeometry();
@@ -1949,14 +1959,14 @@
         // Outer architectural concrete cladding (grounded down to sp.elev - 2.5)
         tExtP.push(elx, sp.elev - 2.5, elz, elx, sp.elev + 7.2, elz, erx, sp.elev + 7.2, erz, erx, sp.elev - 2.5, erz);
         tTopP.push(elx + sp.nx * 0.3, sp.elev + 6.95, elz + sp.ny * 0.3, erx - sp.nx * 0.3, sp.elev + 6.95, erz - sp.ny * 0.3);
-        // Dual-side 3D LED light fixtures mounted cleanly along upper corners
-        if (i % 4 === 0 && i > tStart && i < tEnd) {
-          const ledL = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 0.65), tunLightMat);
-          ledL.position.set(sp.x - sp.nx * (tunHW - 0.9), sp.elev + 5.55, sp.y - sp.ny * (tunHW - 0.9));
-          ledL.rotation.y = -sp.angle; ledL.rotation.x = Math.PI * 0.25;
-          const ledR = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 0.65), tunLightMat);
-          ledR.position.set(sp.x + sp.nx * (tunHW - 0.9), sp.elev + 5.55, sp.y + sp.ny * (tunHW - 0.9));
-          ledR.rotation.y = -sp.angle; ledR.rotation.x = -Math.PI * 0.25;
+        // Dual-side horizontal elongated LED light strips along upper tunnel walls
+        if (i % 3 === 0 && i > tStart && i < tEnd) {
+          const ledL = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.26, 0.82), tunLightMat);
+          ledL.position.set(sp.x - sp.nx * (tunHW - 0.55), sp.elev + 5.05, sp.y - sp.ny * (tunHW - 0.55));
+          ledL.rotation.y = -sp.angle;
+          const ledR = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.26, 0.82), tunLightMat);
+          ledR.position.set(sp.x + sp.nx * (tunHW - 0.55), sp.elev + 5.05, sp.y + sp.ny * (tunHW - 0.55));
+          ledR.rotation.y = -sp.angle;
           trackGroup.add(ledL, ledR);
         }
         if (i < tEnd) {
@@ -2056,14 +2066,14 @@
       const bldgMats = bldgPal.map(([wc, win, bal]) => new THREE.MeshStandardMaterial({ map: makeFacadeTex(wc, win, bal), roughness: 0.72 }));
       const roofTerracotta = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 });
       const roofSlate = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 });
-      for (let bi = 0; bi < 190; bi++) {
-        const bt = (bi / 190 + 0.008) % 1;
+      for (let bi = 0; bi < 360; bi++) {
+        const bt = (bi / 360 + 0.004) % 1;
         if (inTRange(bt, 0.938, 0.996)) continue;
         const sp = getSplinePoint(spline, bt);
-        // Inland side (-1) has dense hillside high-rises; harbour side (+1) only outside harbour bay
-        const tier = bi % 3;
-        const side = (bi % 4 === 3 && bt > 0.08 && bt < 0.45) ? 1 : -1;
-        const dist = barrierOffset + 16 + tier * 24 + (bi % 5) * 7;
+        // Inland side (-1) has dense 5-tier hillside high-rises & Belle Epoque apartments
+        const tier = bi % 5;
+        const side = (bi % 5 === 4 && bt > 0.07 && bt < 0.44) ? 1 : -1;
+        const dist = barrierOffset + 15 + tier * 22 + (bi % 5) * 6;
         const bx = sp.x + sp.nx * dist * side, bz = sp.y + sp.ny * dist * side;
         if (!isClearOfTrack(bx, bz, barrierOffset + 12)) continue;
         const gy = getTerrainY(bx, bz);
@@ -2101,21 +2111,57 @@
           trackGroup.add(pier);
         }
       }
-      for (let yi = 0; yi < 24; yi++) {
-        const yx = cx - 120 + (yi % 6) * 68 + Math.random() * 20;
-        const yz = cz + 85 + Math.floor(yi / 6) * 62 + Math.random() * 20;
-        if (!isClearOfTrack(yx, yz, 36) || getTerrainY(yx, yz) > 0.95) continue;
-        const yGrp = new THREE.Group(); yGrp.position.set(yx, 1.0, yz); yGrp.rotation.y = 0.25 + ((yi % 2) ? 0 : Math.PI * 0.5);
-        const yLen = 22 + (yi % 3) * 8;
-        const hull = new THREE.Mesh(new THREE.BoxGeometry(yLen, 2.4, 6.2), yachtHullMat);
-        hull.position.y = 1.0;
-        const deck = new THREE.Mesh(new THREE.BoxGeometry(yLen * 0.92, 0.3, 5.4), yachtDeckMat);
-        deck.position.y = 2.3;
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(yLen * 0.55, 2.5, 4.4), yachtHullMat);
-        cabin.position.set(-1.5, 3.6, 0);
-        const bridge = new THREE.Mesh(new THREE.BoxGeometry(yLen * 0.42, 1.2, 4.6), yachtGlassMat);
-        bridge.position.set(-1.0, 4.0, 0);
-        yGrp.add(hull, deck, cabin, bridge); trackGroup.add(yGrp);
+      const makeCurvedHullGeo = (len, wid, ht, curveTaper = 0.35) => {
+        const sh = new THREE.Shape();
+        const hl = len * 0.5, hw = wid * 0.5;
+        sh.moveTo(-hl * 0.88, -hw * 0.72);
+        sh.quadraticCurveTo(-hl * 0.98, 0, -hl * 0.88, hw * 0.72);
+        sh.bezierCurveTo(-hl * 0.4, hw, hl * curveTaper, hw * 0.98, hl, 0);
+        sh.bezierCurveTo(hl * curveTaper, -hw * 0.98, -hl * 0.4, -hw, -hl * 0.88, -hw * 0.72);
+        const g = new THREE.ExtrudeGeometry(sh, { depth: ht, bevelEnabled: true, bevelThickness: 0.45, bevelSize: 0.35, bevelSegments: 3, curveSegments: 16 });
+        g.rotateX(-Math.PI / 2);
+        return g;
+      };
+      const yachtNavyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.2 });
+      const poolAquaMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      for (let yi = 0; yi < 18; yi++) {
+        const isCruise = (yi % 3 === 0);
+        const yx = cx - 135 + (yi % 6) * 76 + (yi % 2) * 18;
+        const yz = cz + 95 + Math.floor(yi / 6) * 74 + (yi % 3) * 14;
+        if (!isClearOfTrack(yx, yz, isCruise ? 52 : 38) || getTerrainY(yx, yz) > 0.95) continue;
+        const yGrp = new THREE.Group(); yGrp.position.set(yx, 0.9, yz); yGrp.rotation.y = 0.28 + ((yi % 2) ? 0 : Math.PI * 0.48);
+        const yLen = isCruise ? (54 + (yi % 2) * 14) : (26 + (yi % 3) * 6);
+        const yWid = isCruise ? 11.5 : 6.4;
+        const hullH = isCruise ? 4.2 : 2.5;
+        // Streamlined curved hull
+        const hull = new THREE.Mesh(makeCurvedHullGeo(yLen, yWid, hullH, 0.42), isCruise ? yachtHullMat : yachtNavyMat);
+        hull.position.y = 0.1; hull.castShadow = true;
+        // Teak foredeck
+        const tDeck = new THREE.Mesh(makeCurvedHullGeo(yLen * 0.94, yWid * 0.90, 0.25, 0.42), yachtDeckMat);
+        tDeck.position.y = hullH + 0.15;
+        yGrp.add(hull, tDeck);
+        // 3-tier (or 4-tier for cruise ships) curved superstructure decks with continuous panoramic glass bands
+        const tiers = isCruise ? 4 : 3;
+        for (let ti = 0; ti < tiers; ti++) {
+          const frac = 1.0 - ti * 0.16;
+          const dLen = yLen * (0.72 - ti * 0.12);
+          const dWid = yWid * (0.82 - ti * 0.12);
+          const dY = hullH + 0.4 + ti * 2.55;
+          const dOffX = -yLen * 0.06 - ti * (isCruise ? 2.2 : 1.0);
+          const tierBody = new THREE.Mesh(makeCurvedHullGeo(dLen, dWid, 2.35, 0.28), yachtHullMat);
+          tierBody.position.set(dOffX, dY, 0); tierBody.castShadow = true;
+          const tierGlass = new THREE.Mesh(makeCurvedHullGeo(dLen * 0.96, dWid * 1.02, 1.05, 0.28), yachtGlassMat);
+          tierGlass.position.set(dOffX, dY + 0.75, 0);
+          yGrp.add(tierBody, tierGlass);
+        }
+        // Top sun deck pool + radar mast
+        const topY = hullH + 0.4 + tiers * 2.55;
+        const pool = new THREE.Mesh(new THREE.BoxGeometry(yLen * 0.16, 0.2, yWid * 0.34), poolAquaMat);
+        pool.position.set(-yLen * 0.18, topY + 0.1, 0);
+        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.38, isCruise ? 6.5 : 4.0, 8), yachtHullMat);
+        mast.position.set(yLen * 0.04, topY + (isCruise ? 3.2 : 2.0), 0);
+        yGrp.add(pool, mast);
+        trackGroup.add(yGrp);
       }
     } else if (circuit.id === 'spa') {
       addGrandstand(0.968, -1, 115, 18, 0.0);  // Main Straight Gold Grandstand (outside)
@@ -4350,7 +4396,8 @@
       if (state.phase === 'grid_preview') {
         const yaw = state.cdOrbitYaw || 0, pit = state.cdOrbitPitch || 0;
         const baseA = backCar.angle + yaw;
-        camera.position.set(frontCar.x + Math.cos(baseA) * 15.0 - Math.sin(baseA) * 6.5, fElev + Math.max(2.0, 5.8 + pit), frontCar.y + Math.sin(baseA) * 15.0 + Math.cos(baseA) * 6.5);
+        const camFwd = Math.min(11.0, (state.spline.totalLen || 5800) * 0.0028);
+        camera.position.set(frontCar.x + Math.cos(baseA) * camFwd - Math.sin(baseA) * 5.6, fElev + Math.max(1.8, 3.8 + pit), frontCar.y + Math.sin(baseA) * camFwd + Math.cos(baseA) * 5.6);
         camera.lookAt(midX, midElev + 0.9, midZ);
       } else {
         camera.position.set(backCar.x - bFwdX * 13.5 + bRightX * 4.2, bElev + 6.0, backCar.y - bFwdZ * 13.5 + bRightZ * 4.2);
