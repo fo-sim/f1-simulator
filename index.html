@@ -1149,8 +1149,8 @@
       const t = new THREE.CanvasTexture(sc); t.encoding = THREE.sRGBEncoding; return t;
     };
     window._skyTexDry = makeSkyTex('#0ea5e9', '#7dd3fc', '#bae6fd');
-    window._skyTexCloudy = makeSkyTex('#475569', '#94a3b8', '#cbd5e1');
-    window._skyTexRain = makeSkyTex('#1e293b', '#334155', '#475569');
+    window._skyTexCloudy = makeSkyTex('#6b7280', '#9ca3af', '#d1d5db');
+    window._skyTexRain = makeSkyTex('#334155', '#475569', '#64748b');
     scene.environment = createEnvTexture(0x0ea5e9, 0x7dd3fc);
     scene.fog = new THREE.FogExp2(0x93c5fd, 0.00042);
 
@@ -1290,7 +1290,7 @@
         let c = 0;
         for (let i = i0; i <= i1; i++) {
           const sp = spline.samples[i % N], inD = (circuit.trackWidth * 0.5 + 1.5) * side, outD = (circuit.trackWidth * 0.5 + 14.0) * side;
-          gP.push(sp.x + sp.nx * inD, sp.elev - 0.05, sp.y + sp.ny * inD, sp.x + sp.nx * outD, sp.elev - 0.05, sp.y + sp.ny * outD);
+          gP.push(sp.x + sp.nx * inD, sp.elev - 0.015, sp.y + sp.ny * inD, sp.x + sp.nx * outD, sp.elev - 0.015, sp.y + sp.ny * outD);
           gU.push(0, c * 0.15, 1, c * 0.15);
           if (i < i1) { const b = c * 2; gI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
           c++;
@@ -1415,7 +1415,7 @@
         let cAng = sA.angle - sB.angle; while (cAng > Math.PI) cAng -= Math.PI * 2; while (cAng < -Math.PI) cAng += Math.PI * 2;
         const isOutsideCurve = Math.abs(cAng) > 0.08 && (cAng * sideSign < 0);
         const inMonacoTunnel = (circuit.id === 'monaco' && inTRange(s.t, 0.450, 0.550));
-        const extraRunoff = inMonacoTunnel ? 0 : (circuit.id === 'monaco' ? (isOutsideCurve ? Math.min(4.0, Math.abs(cAng) * 8.0) : 0) : (isOutsideCurve ? Math.min(12.5, Math.abs(cAng) * 26.0) : 0));
+        const extraRunoff = inMonacoTunnel ? -0.4 : (circuit.id === 'monaco' ? (isOutsideCurve ? Math.min(4.0, Math.abs(cAng) * 8.0) : 0) : (isOutsideCurve ? Math.min(12.5, Math.abs(cAng) * 26.0) : 0));
         let bridgeBlend = 0;
         if (circuit.hasOverpass) {
           const [oS, oE] = circuit.overpassT;
@@ -1480,6 +1480,44 @@
       }
     };
     buildBarrier(1); buildBarrier(-1);
+
+    // Fill area between kerbs and guardrails on ALL circuits so there are zero transparent gaps
+    {
+      const vergeMat = (circuit.id === 'monaco')
+        ? new THREE.MeshStandardMaterial({ color: 0x1e242d, roughness: 0.88, side: THREE.DoubleSide })
+        : new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.94, side: THREE.DoubleSide });
+      const hwV = circuit.trackWidth * 0.5 - 0.12;
+      const vLP = [], vLU = [], vLI = [], vRP = [], vRU = [], vRI = [];
+      let vDist = 0;
+      const [oS_v, oE_v] = circuit.hasOverpass ? circuit.overpassT : [-1, -1];
+      for (let i = 0; i <= N; i++) {
+        const s = spline.samples[i % N];
+        if (i > 0) { const prev = spline.samples[(i - 1) % N]; vDist += Math.hypot(s.x - prev.x, s.y - prev.y); }
+        const inMonTun = (circuit.id === 'monaco' && inTRange(s.t, 0.452, 0.548));
+        const outL = inMonTun ? (circuit.trackWidth * 0.5 + 5.1) : ((s.barrierDistL || barrierOffset) + (circuit.id === 'monaco' ? 0.5 : 1.5));
+        const outR = inMonTun ? (circuit.trackWidth * 0.5 + 5.1) : ((s.barrierDistR || barrierOffset) + (circuit.id === 'monaco' ? 0.5 : 1.5));
+        const yV = s.elev - 0.035;
+        vLP.push(s.x - s.nx * outL, yV, s.y - s.ny * outL, s.x - s.nx * hwV, yV, s.y - s.ny * hwV);
+        vRP.push(s.x + s.nx * hwV, yV, s.y + s.ny * hwV, s.x + s.nx * outR, yV, s.y + s.ny * outR);
+        vLU.push(0, vDist * 0.07, 1, vDist * 0.07);
+        vRU.push(0, vDist * 0.07, 1, vDist * 0.07);
+        const onOverpass = circuit.hasOverpass && inTRange(s.t, oS_v - 0.008, oE_v + 0.008);
+        if (i < N && !onOverpass) {
+          const b = i * 2;
+          vLI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+          vRI.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+        }
+      }
+      const addVerge = (pos, uv, idx) => {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        g.setIndex(idx); g.computeVertexNormals();
+        const m = new THREE.Mesh(g, vergeMat); m.receiveShadow = true; trackGroup.add(m);
+      };
+      addVerge(vLP, vLU, vLI);
+      addVerge(vRP, vRU, vRI);
+    }
 
     const isClearOfTrack = (wx, wz, minRadius) => {
       const r2 = minRadius * minRadius;
@@ -1872,10 +1910,9 @@
       const tunRoofGrass = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.9, side: THREE.DoubleSide });
       const tunLightMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb, side: THREE.DoubleSide });
       const tunMarkerMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide });
-      const tStart = Math.floor(0.455 * N), tEnd = Math.floor(0.545 * N), tunHW = circuit.trackWidth * 0.5 + 2.6;
+      const tStart = Math.floor(0.455 * N), tEnd = Math.floor(0.545 * N), tunHW = circuit.trackWidth * 0.5 + 4.8;
       const tWallLP = [], tWallLI = [], tWallRP = [], tWallRI = [], tCeilP = [], tCeilI = [];
-      const tExtP = [], tExtI = [], tTopP = [], tTopI = [], tWalkP = [], tWalkI = [];
-      const tLitLP = [], tLitLI = [], tLitRP = [], tLitRI = [];
+      const tExtP = [], tExtI = [], tTopP = [], tTopI = [];
       let tc = 0;
       for (let i = tStart; i <= tEnd; i++) {
         const sp = spline.samples[i % N];
@@ -1883,22 +1920,20 @@
         const rx = sp.x + sp.nx * tunHW, rz = sp.y + sp.ny * tunHW;
         const elx = sp.x - sp.nx * (tunHW + 1.4), elz = sp.y - sp.ny * (tunHW + 1.4);
         const erx = sp.x + sp.nx * (tunHW + 1.4), erz = sp.y + sp.ny * (tunHW + 1.4);
-        // Side walls + dark acoustic ceiling
-        tWallLP.push(lx, sp.elev, lz, lx, sp.elev + 5.2, lz, sp.x - sp.nx * (tunHW - 1.2), sp.elev + 6.4, sp.y - sp.ny * (tunHW - 1.2));
-        tWallRP.push(rx, sp.elev, rz, rx, sp.elev + 5.2, rz, sp.x + sp.nx * (tunHW - 1.2), sp.elev + 6.4, sp.y + sp.ny * (tunHW - 1.2));
-        tCeilP.push(sp.x - sp.nx * (tunHW - 1.2), sp.elev + 6.4, sp.y - sp.ny * (tunHW - 1.2), sp.x + sp.nx * (tunHW - 1.2), sp.elev + 6.4, sp.y + sp.ny * (tunHW - 1.2));
-        // Raised concrete pedestrian walkway on inland side (+sp.nx*1.3 inward from right/inland wall)
-        tWalkP.push(rx - sp.nx * 1.3, sp.elev + 0.45, rz - sp.ny * 1.3, rx, sp.elev + 0.45, rz);
+        // Side walls + seamless dark acoustic ceiling (overlapped slightly at corners so zero line gaps appear)
+        tWallLP.push(lx, sp.elev - 0.1, lz, lx, sp.elev + 5.2, lz, sp.x - sp.nx * (tunHW - 1.4), sp.elev + 6.4, sp.y - sp.ny * (tunHW - 1.4));
+        tWallRP.push(rx, sp.elev - 0.1, rz, rx, sp.elev + 5.2, rz, sp.x + sp.nx * (tunHW - 1.4), sp.elev + 6.4, sp.y + sp.ny * (tunHW - 1.4));
+        tCeilP.push(sp.x - sp.nx * (tunHW - 1.2), sp.elev + 6.38, sp.y - sp.ny * (tunHW - 1.2), sp.x + sp.nx * (tunHW - 1.2), sp.elev + 6.38, sp.y + sp.ny * (tunHW - 1.2));
         // Outer architectural concrete cladding (grounded down to sp.elev - 2.5)
         tExtP.push(elx, sp.elev - 2.5, elz, elx, sp.elev + 7.2, elz, erx, sp.elev + 7.2, erz, erx, sp.elev - 2.5, erz);
         tTopP.push(elx + sp.nx * 0.3, sp.elev + 6.95, elz + sp.ny * 0.3, erx - sp.nx * 0.3, sp.elev + 6.95, erz - sp.ny * 0.3);
-        // Dual-side 3D LED light fixtures mounted inward from BOTH upper corners (zero coplanar z-fighting!)
+        // Dual-side 3D LED light fixtures mounted cleanly along upper corners
         if (i % 4 === 0 && i > tStart && i < tEnd) {
           const ledL = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 0.65), tunLightMat);
-          ledL.position.set(sp.x - sp.nx * (tunHW - 0.72), sp.elev + 5.55, sp.y - sp.ny * (tunHW - 0.72));
+          ledL.position.set(sp.x - sp.nx * (tunHW - 0.9), sp.elev + 5.55, sp.y - sp.ny * (tunHW - 0.9));
           ledL.rotation.y = -sp.angle; ledL.rotation.x = Math.PI * 0.25;
           const ledR = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.24, 0.65), tunLightMat);
-          ledR.position.set(sp.x + sp.nx * (tunHW - 0.72), sp.elev + 5.55, sp.y + sp.ny * (tunHW - 0.72));
+          ledR.position.set(sp.x + sp.nx * (tunHW - 0.9), sp.elev + 5.55, sp.y + sp.ny * (tunHW - 0.9));
           ledR.rotation.y = -sp.angle; ledR.rotation.x = -Math.PI * 0.25;
           trackGroup.add(ledL, ledR);
         }
@@ -1910,25 +1945,19 @@
           tExtI.push(ea, ea+1, eb, ea+1, eb+1, eb, ea+1, ea+2, eb+1, ea+2, eb+2, eb+1, ea+2, ea+3, eb+2, ea+3, eb+3, eb+2);
           const g = tc * 2;
           tCeilI.push(g, g+2, g+1, g+1, g+2, g+3);
-          tWalkI.push(g, g+2, g+1, g+1, g+2, g+3);
           tTopI.push(g, g+2, g+1, g+1, g+2, g+3);
-
         }
-        // Exterior concrete columns/ribs & interior amber reflector markers (oriented correctly: alongX, heightY, acrossZ)
+        // Exterior concrete columns/ribs
         if (i % 7 === 0 && i > tStart && i < tEnd) {
           const ribL = new THREE.Mesh(new THREE.BoxGeometry(1.4, 9.6, 0.9), tunParapetMat);
           ribL.position.set(elx - sp.nx * 0.4, sp.elev + 2.3, elz - sp.ny * 0.4); ribL.rotation.y = -sp.angle;
           const ribR = new THREE.Mesh(new THREE.BoxGeometry(1.4, 9.6, 0.9), tunParapetMat);
           ribR.position.set(erx + sp.nx * 0.4, sp.elev + 2.3, erz + sp.ny * 0.4); ribR.rotation.y = -sp.angle;
-          const mkL = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 0.15), tunMarkerMat);
-          mkL.position.set(lx + sp.nx * 0.15, sp.elev + 1.1, lz + sp.ny * 0.15); mkL.rotation.y = -sp.angle;
-          const mkR = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 0.15), tunMarkerMat);
-          mkR.position.set(rx - sp.nx * 0.15, sp.elev + 1.1, rz - sp.ny * 0.15); mkR.rotation.y = -sp.angle;
-          trackGroup.add(ribL, ribR, mkL, mkR);
+          trackGroup.add(ribL, ribR);
         }
         tc++;
       }
-      // Clean Architectural Concrete Tunnel Portals at Entrance & Exit (alongX=2.4, acrossZ=tunHW*2+4.0)
+      // Clean Architectural Concrete Tunnel Portals at Entrance & Exit
       [tStart, tEnd].forEach((pIdx) => {
         const sp = spline.samples[pIdx % N];
         const pL = new THREE.Mesh(new THREE.BoxGeometry(2.4, 8.2, 2.2), tunParapetMat);
@@ -1942,7 +1971,7 @@
       const mkMesh = (p, idx, mat) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals(); return new THREE.Mesh(g, mat); };
       trackGroup.add(
         mkMesh(tWallLP, tWallLI, tunInWallMat), mkMesh(tWallRP, tWallRI, tunInWallMat),
-        mkMesh(tCeilP, tCeilI, tunCeilMat), mkMesh(tWalkP, tWalkI, tunWalkwayMat),
+        mkMesh(tCeilP, tCeilI, tunCeilMat),
         mkMesh(tExtP, tExtI, tunExtMat), mkMesh(tTopP, tTopI, tunRoofGrass)
       );
 
@@ -2241,16 +2270,22 @@
       cloudGroup.add(cluster);
     }
 
-    // 3. Extra Storm / Overcast Cloud Layer (shown on CLOUDY, RAIN, HEAVY RAIN, or MANY_CLOUDS)
-    for (let i = 0; i < 42; i++) {
-      const cluster = new THREE.Group(), ang = (i / 42) * Math.PI * 2 + Math.random() * 0.12, dist = 280 + Math.random() * 1450;
-      cluster.position.set(cx + Math.cos(ang) * dist, 130 + Math.random() * 75, cz + Math.sin(ang) * dist);
+    // 3. Extra Storm / Overcast Cloud Layer (full-sky blanket including overhead on CLOUDY, RAIN, HEAVY RAIN)
+    const overcastMat = window._overcastMat = new THREE.MeshBasicMaterial({ map: makeWispyCloudTex(false), color: 0xd1d5db, transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide });
+    const overcastSheet1 = new THREE.Mesh(new THREE.PlaneGeometry(5400, 5400), overcastMat);
+    overcastSheet1.rotation.x = Math.PI / 2; overcastSheet1.position.set(cx, 175, cz);
+    const overcastSheet2 = new THREE.Mesh(new THREE.PlaneGeometry(5400, 5400), overcastMat);
+    overcastSheet2.rotation.x = Math.PI / 2; overcastSheet2.rotation.z = 1.1; overcastSheet2.position.set(cx, 205, cz);
+    cloudGroup.add(overcastSheet1, overcastSheet2);
+    for (let i = 0; i < 110; i++) {
+      const cluster = new THREE.Group(), ang = (i / 110) * Math.PI * 2 + Math.random() * 0.25, dist = Math.sqrt(Math.random()) * 1750;
+      cluster.position.set(cx + Math.cos(ang) * dist, 125 + Math.random() * 65, cz + Math.sin(ang) * dist);
       cluster.rotation.y = Math.random() * Math.PI;
       const puffs = [];
       for (let p = 0; p < 3; p++) {
         const puff = new THREE.Mesh(puffGeo, cloudMat);
-        const bx = (p - 1) * 28, by = Math.random() * 8, bz = (Math.random() - 0.5) * 20;
-        const sx = 1.4 + Math.random() * 0.9, sy = 0.40 + Math.random() * 0.22, sz = 1.1 + Math.random() * 0.6;
+        const bx = (p - 1) * 42, by = Math.random() * 8, bz = (Math.random() - 0.5) * 32;
+        const sx = 2.4 + Math.random() * 1.4, sy = 0.45 + Math.random() * 0.25, sz = 2.0 + Math.random() * 1.1;
         puff.position.set(bx, by, bz); puff.scale.set(sx, sy, sz);
         puffs.push({ mesh: puff, bx, by, bz, sx, sy, sz, ph: Math.random() * Math.PI * 2, spd: 0.05 + Math.random() * 0.06 });
         cluster.add(puff);
@@ -3370,7 +3405,8 @@
     const puncturePull = car.punctured ? (car.punctureSide * 0.22 + Math.sin(state.raceTime * 36) * 0.10) : 0;
     car.steerAngle += ((steerInput * maxSteer + impactJitter + puncturePull) - car.steerAngle) * (1 - Math.exp(-9.5 * dt));
 
-    const aiCornerGripBonus = !car.isPlayer ? Math.max(1.0, Math.min(1.32, (car.cornerSkill || 1.0) * 0.94)) : 1.0;
+    const isMonPhys = state.circuit && state.circuit.id === 'monaco';
+    const aiCornerGripBonus = !car.isPlayer ? Math.max(1.0, Math.min(isMonPhys ? 1.42 : 1.32, (car.cornerSkill || 1.0) * (isMonPhys ? 1.02 : 0.94))) : 1.0;
     const turnGripMult = Math.min(1.26, 0.48 + 0.55 * gripNorm) * aiCornerGripBonus;
     let turnRate = car.steerAngle * Math.min(1, Math.abs(vFwd) / 10) * (vFwd >= 0 ? 1 : -1) * (car.drsActive ? 0.88 : 1.0) * turnGripMult;
     const isWetRoad = wWet > 0.22 || (state.rainIntensity || 0) > 0.25;
@@ -3432,9 +3468,9 @@
         car.angle += angDiff * Math.min(0.22, 7 * dt);
         if (car.isPlayer && Math.abs(vn) > 1.8 && (state.raceTime - (car.lastHitSfx || 0)) > 0.18) { car.lastHitSfx = state.raceTime; sound.vibrateImpact(Math.min(1.3, Math.max(0.35, Math.abs(vn) / 14))); }
         if (car.isPlayer && !wantOverboost && (config.crashMode === 'wall' || config.crashMode === 'full') && Math.abs(vn) > 22) triggerPlayerCrash('BARRIER IMPACT');
-        else if (!car.isPlayer && !car.crashed && Math.abs(vn) > 12) {
-          car.damage = Math.min(100, (car.damage || 0) + Math.min(50, (Math.abs(vn) - 10) * 1.4));
-          if (car.damage >= 100 || Math.abs(vn) > 26) {
+        else if (!car.isPlayer && !car.crashed && Math.abs(vn) > (isMonPhys ? 18 : 12)) {
+          car.damage = Math.min(100, (car.damage || 0) + Math.min(isMonPhys ? 25 : 50, (Math.abs(vn) - (isMonPhys ? 15 : 10)) * (isMonPhys ? 0.8 : 1.4)));
+          if (car.damage >= 100 || Math.abs(vn) > (isMonPhys ? 36 : 26)) {
             car.crashed = true; car.crashedAt = state.raceTime; car.vx = 0; car.vy = 0; car.speed = 0; attachCarFire(car);
             spawnSafetyCar();
             showBanner(`💥 ${car.code} BARRIER CRASH — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
@@ -3564,13 +3600,18 @@
     const mergeT = Math.min(1, Math.max(0, (state.raceTime - 1.0) / 3.2));
     const wBiasScale = state.circuit ? Math.min(1, state.circuit.trackWidth / 17.5) : 1.0;
     car.aiTargetOffset = (car.baseAiOffset || 0) * (1 - mergeT) + (car.lineBias || 0) * wBiasScale * mergeT;
-    const lookAhead = 0.0055 + (car.speed / 92) * 0.0065;
-    const p1 = getSplinePoint(state.spline, car.trackT + lookAhead), p2 = getSplinePoint(state.spline, car.trackT + lookAhead * 2.2);
+    const isMonaco = state.circuit && state.circuit.id === 'monaco';
+    const lookAhead = isMonaco ? (0.0040 + (car.speed / 92) * 0.0055) : (0.0055 + (car.speed / 92) * 0.0065);
+    const p1 = getSplinePoint(state.spline, car.trackT + lookAhead), p2 = getSplinePoint(state.spline, car.trackT + lookAhead * 2.2), p3 = getSplinePoint(state.spline, car.trackT + lookAhead * 3.4);
     let diff = Math.atan2(p1.y + p1.ny * car.aiTargetOffset - car.y, p1.x + p1.nx * car.aiTargetOffset - car.x) - car.angle;
     while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
-    const rawSteer = Math.max(-1, Math.min(1, diff * 2.6));
-    car.aiSteerSmooth = (car.aiSteerSmooth || 0) + (rawSteer - (car.aiSteerSmooth || 0)) * Math.min(1, 13 * dt);
+    const rawSteer = Math.max(-1, Math.min(1, diff * (isMonaco ? 3.5 : 2.6)));
+    car.aiSteerSmooth = (car.aiSteerSmooth || 0) + (rawSteer - (car.aiSteerSmooth || 0)) * Math.min(1, (isMonaco ? 16 : 13) * dt);
     let cornerAngle = Math.abs(p2.angle - p1.angle); if (cornerAngle > Math.PI) cornerAngle = Math.PI * 2 - cornerAngle;
+    if (isMonaco) {
+      let ca2 = Math.abs(p3.angle - p2.angle); if (ca2 > Math.PI) ca2 = Math.PI * 2 - ca2;
+      cornerAngle = Math.max(cornerAngle, ca2 * 0.88);
+    }
     const aiComp = TIRE_COMPOUNDS[car.compound];
     const aiWet = state.trackWetness || 0;
     const aiWetMult = car.compound === 'INTER' ? (aiWet < 0.12 ? 0.78 : (aiWet <= 0.72 ? 1.12 : 0.92))
@@ -3579,9 +3620,8 @@
       : (aiWet < 0.08 ? 1.0 : Math.max(0.50, 1.0 - aiWet * 0.75))));
     const aiGripFactor = Math.max(0.65, Math.min(1.16, aiComp.grip * aiWetMult));
     const rhythm = 1.0 + 0.025 * Math.sin(state.raceTime * 0.18 + (car.paceSeed || 0));
-    const cMult = (car.cornerSkill || 1.0) * rhythm * (0.55 + 0.45 * aiGripFactor);
-    const isMonaco = state.circuit && state.circuit.id === 'monaco';
-    let baseTarget = cornerAngle > 0.68 ? 27 * cMult : (cornerAngle > 0.45 ? (isMonaco ? 37 : 49) * cMult : (cornerAngle > 0.22 ? (isMonaco ? 65 : 80) * cMult : 108 * (0.98 + (car.skill - 0.9) * 0.55) * rhythm));
+    const cMult = (isMonaco ? Math.min(1.20, car.cornerSkill || 1.0) : (car.cornerSkill || 1.0)) * rhythm * (0.55 + 0.45 * aiGripFactor);
+    let baseTarget = cornerAngle > 0.65 ? (isMonaco ? 19.5 : 27) * cMult : (cornerAngle > 0.42 ? (isMonaco ? 28.5 : 49) * cMult : (cornerAngle > 0.20 ? (isMonaco ? 51 : 80) * cMult : (isMonaco ? 90 : 108) * (0.98 + (car.skill - 0.9) * 0.55) * rhythm));
     if (state.scActive) baseTarget = Math.min(baseTarget, ((state.scCar && state.scCar.speed) ? state.scCar.speed : 34.0) + 8.0); else if (state.flag === 'YELLOW') baseTarget = Math.min(baseTarget, 58.0);
     const speedErr = baseTarget - car.speed;
     const useErs = car.ersBattery > (30 - (car.ersAggro || 0.5) * 20) && cornerAngle < 0.14 && car.speed > 32;
@@ -4001,14 +4041,18 @@
       sc.group.position.set(sc.x, st.elev, sc.y);
       sc.group.rotation.order = 'YXZ'; sc.group.rotation.y = -sc.angle;
       sc.group.rotation.x = st.roll; sc.group.rotation.z = st.pitch;
-      const flash = Math.sin(performance.now() * 0.018) > 0;
+      const scLightsOff = state.scTimer <= 3.5;
+      if (scLightsOff && !sc.inThisLapAnnounced) {
+        sc.inThisLapAnnounced = true;
+        showBanner('🟠 SAFETY CAR IN THIS LAP — LIGHTS OFF', 'text-amber-300 border-amber-400/70 animate-pulse-fast');
+      }
+      const flash = !scLightsOff && Math.sin(performance.now() * 0.018) > 0;
       sc.amberLedMat.color.setHex(flash ? 0xf59e0b : 0x451a03);
       sc.headLedMat.color.setHex(flash ? 0xffffff : 0x94a3b8);
       if (state.scTimer <= 0) {
         sc.scMode = 'retiring';
-        sc.retireTimer = 3.6;
-        state.scActive = false; state.flag = 'GREEN';
-        showBanner('🟢 GREEN FLAG — SAFETY CAR PULLING OFF', 'text-emerald-300 border-emerald-400/60');
+        sc.retireTimer = 3.2;
+        sc.inThisLapAnnounced = false;
       }
     } else if (sc && sc.scMode === 'retiring') {
       sc.retireTimer -= dt;
@@ -4027,6 +4071,11 @@
       sc.group.rotation.x = st.roll; sc.group.rotation.z = st.pitch;
       sc.amberLedMat.color.setHex(0x451a03);
       sc.headLedMat.color.setHex(0x94a3b8);
+      if (state.scActive && sc.retireTimer <= 1.0) {
+        state.scActive = false; state.flag = 'GREEN';
+        sound.beep(1100, 0.09, 0.2);
+        showBanner('🟢 GREEN FLAG — RACING RESUMED!', 'text-emerald-300 border-emerald-400/60');
+      }
       if (sc.retireTimer <= 0) {
         const parkT = 0.9865;
         const parkLat = pSide * (halfW + 14.5);
@@ -4044,9 +4093,18 @@
       if (state.yellowCooldown > 0) state.yellowCooldown = Math.max(0, state.yellowCooldown - dt);
       if (state.flagTimer > 0) {
         state.flagTimer -= dt;
+        const stillIncident = state.cars.some(c => !c.crashed && ((c.offTrack && c.speed < 12 && state.raceTime > 6) || c.punctured));
         if (state.flagTimer <= 0 && state.flag === 'YELLOW') {
-          state.flag = 'GREEN';
-          state.yellowCooldown = 14.0;
+          if (stillIncident && (state.yellowExtended || 0) < 6.0) {
+            state.flagTimer = 1.5;
+            state.yellowExtended = (state.yellowExtended || 0) + 1.5;
+          } else {
+            state.flag = 'GREEN';
+            state.yellowCooldown = 14.0;
+            state.yellowExtended = 0;
+            sound.beep(1100, 0.08, 0.18);
+            showBanner('🟢 GREEN FLAG — TRACK CLEAR', 'text-emerald-300 border-emerald-400/60');
+          }
         }
       }
       for (const c of state.cars) {
@@ -4464,10 +4522,21 @@
         }
         const cb = state.cloudBlend || 0;
         const darkFactor = Math.max(cb * 0.45, state.rainIntensity);
+        if (window._overcastMat) {
+          window._overcastMat.opacity = Math.min(0.88, Math.max(0, (cb - 0.15) * 1.05));
+          const ocShade = Math.round(215 - state.rainIntensity * 95);
+          window._overcastMat.color.setRGB(ocShade / 255, ocShade / 255, (ocShade + 4) / 255);
+        }
         if (window._skyMat) {
-          const skyCol = new THREE.Color(0xffffff).lerp(new THREE.Color(0x526075), Math.min(1, cb * 0.85));
+          const desiredTex = (state.weatherPhase === 'RAIN' || state.weatherPhase === 'HEAVY RAIN') ? window._skyTexRain
+            : ((state.weatherPhase === 'CLOUDY' || state.weatherPhase === 'DRYING') ? window._skyTexCloudy : window._skyTexDry);
+          if (desiredTex && window._skyMat.map !== desiredTex) { window._skyMat.map = desiredTex; window._skyMat.needsUpdate = true; }
+          const skyCol = new THREE.Color(0xffffff).lerp(new THREE.Color(0x9ca3af), Math.min(1, cb * 0.65));
           window._skyMat.color.copy(skyCol);
-          if (scene.fog) scene.fog.color.copy(new THREE.Color(0x93c5fd).lerp(new THREE.Color(0x334155), Math.min(1, cb * 0.92)));
+          if (scene.fog) {
+            const fogTarget = (state.weatherPhase === 'RAIN' || state.weatherPhase === 'HEAVY RAIN') ? new THREE.Color(0x475569) : new THREE.Color(0x9ca3af);
+            scene.fog.color.copy(new THREE.Color(0x93c5fd).lerp(fogTarget, Math.min(1, cb * 1.15)));
+          }
         }
         if (window._activeSun) window._activeSun.intensity = 2.0 - darkFactor * 1.1;
         if (window._hemiLight) window._hemiLight.intensity = 0.8 - darkFactor * 0.3;
@@ -4523,8 +4592,19 @@
         const cb0 = (state.weatherPhase === 'HEAVY RAIN' || state.weatherPhase === 'RAIN') ? 1.0 : ((state.weatherPhase === 'CLOUDY' || state.weatherPhase === 'DRYING') ? 0.55 : 0.0);
         state.cloudBlend = cb0;
         const dark0 = Math.max(cb0 * 0.45, state.rainIntensity || 0);
-        window._skyMat.color.copy(new THREE.Color(0xffffff).lerp(new THREE.Color(0x526075), Math.min(1, cb0 * 0.85)));
-        if (scene.fog) scene.fog.color.copy(new THREE.Color(0x93c5fd).lerp(new THREE.Color(0x334155), Math.min(1, cb0 * 0.92)));
+        if (window._overcastMat) {
+          window._overcastMat.opacity = Math.min(0.88, Math.max(0, (cb0 - 0.15) * 1.05));
+          const ocShade0 = Math.round(215 - (state.rainIntensity || 0) * 95);
+          window._overcastMat.color.setRGB(ocShade0 / 255, ocShade0 / 255, (ocShade0 + 4) / 255);
+        }
+        const desiredTex0 = (state.weatherPhase === 'RAIN' || state.weatherPhase === 'HEAVY RAIN') ? window._skyTexRain
+          : ((state.weatherPhase === 'CLOUDY' || state.weatherPhase === 'DRYING') ? window._skyTexCloudy : window._skyTexDry);
+        if (desiredTex0 && window._skyMat.map !== desiredTex0) { window._skyMat.map = desiredTex0; window._skyMat.needsUpdate = true; }
+        window._skyMat.color.copy(new THREE.Color(0xffffff).lerp(new THREE.Color(0x9ca3af), Math.min(1, cb0 * 0.65)));
+        if (scene.fog) {
+          const fogTarget0 = (state.weatherPhase === 'RAIN' || state.weatherPhase === 'HEAVY RAIN') ? new THREE.Color(0x475569) : new THREE.Color(0x9ca3af);
+          scene.fog.color.copy(new THREE.Color(0x93c5fd).lerp(fogTarget0, Math.min(1, cb0 * 1.15)));
+        }
         const cShade0 = Math.round(248 - (state.rainIntensity || 0) * 120);
         if (window._cloudMat) window._cloudMat.color.setRGB(cShade0 / 255, (cShade0 + 2) / 255, (cShade0 + 8) / 255);
         if (window._thinCloudMat) window._thinCloudMat.color.setRGB(cShade0 / 255, (cShade0 + 2) / 255, (cShade0 + 8) / 255);
