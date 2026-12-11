@@ -51,7 +51,7 @@
     }
     @media (max-height: 540px) {
       #timingTower { transform: scale(0.76); transform-origin: top left; }
-      #lapHud { transform: translateX(-50%) scale(0.78); transform-origin: top center; }
+      #lapHud { transform: translateX(-50%) scale(0.75); transform-origin: top center; }
       #telemetryHud {
         transform: translateX(-50%) scale(0.72);
         transform-origin: bottom center;
@@ -60,7 +60,7 @@
         padding: 6px 10px;
       }
       #rpmLeds { margin-bottom: 4px; }
-      #lapHud { left: 42% !important; padding: 4px 8px !important; gap: 6px !important; }
+      #lapHud { left: 54% !important; padding: 4px 8px !important; gap: 6px !important; }
       #topRightBar { max-width: 225px; gap: 4px !important; }
       #topRightBar button { padding: 4px 7px !important; font-size: 10px !important; }
       #minimapCanvas { width: 108px !important; height: 82px !important; }
@@ -100,7 +100,7 @@
   </div>
 
   <!-- Top-Center: Lap Counter, Lap Timer, Sectors & Weather -->
-  <div id="lapHud" class="fixed top-3 left-[192px] sm:left-[56%] sm:-translate-x-1/2 z-20 glass rounded-xl px-2 sm:px-3.5 py-1.5 sm:py-2 shadow-xl flex items-center gap-1.5 sm:gap-3.5 pointer-events-none">
+  <div id="lapHud" class="fixed top-3 left-[204px] sm:left-[60%] sm:-translate-x-1/2 z-20 glass rounded-xl px-2 sm:px-3.5 py-1.5 sm:py-2 shadow-xl flex items-center gap-1.5 sm:gap-3.5 pointer-events-none">
     <div class="text-center">
       <div class="text-[9px] uppercase tracking-widest text-red-400 font-bold">LAP</div>
       <div class="mono text-base sm:text-xl font-black text-white leading-tight" id="hudLapDisp">1/5</div>
@@ -142,7 +142,7 @@
   </div>
 
   <!-- 10-Second Penalty Serve Choice Toast -->
-  <div id="penaltyChoiceBox" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-40 glass rounded-2xl px-4 py-3 border border-rose-500/70 shadow-2xl w-80 sm:w-96 text-center">
+  <div id="penaltyChoiceBox" class="hidden fixed top-20 left-[60%] sm:left-[58%] -translate-x-1/2 z-40 glass rounded-2xl px-4 py-3 border border-rose-500/70 shadow-2xl w-72 sm:w-96 text-center">
     <div class="flex items-center justify-between mb-1.5">
       <span class="text-[11px] font-black uppercase tracking-wider text-rose-400">⚠ +5秒 タイムペナルティ (コース外走行)</span>
       <span class="mono text-xs font-black text-amber-300" id="penaltyTimerDisp">10s</span>
@@ -179,7 +179,7 @@
   </div>
 
   <!-- Pit Stop Progress & Compound Selector -->
-  <div id="pitStopOverlay" class="hidden fixed top-24 left-[58%] sm:left-1/2 -translate-x-1/2 z-30 glass rounded-xl px-4 py-2.5 border border-amber-400/60 shadow-2xl w-56 sm:w-64 text-center">
+  <div id="pitStopOverlay" class="hidden fixed top-24 left-[62%] sm:left-[58%] -translate-x-1/2 z-30 glass rounded-xl px-4 py-2.5 border border-amber-400/60 shadow-2xl w-52 sm:w-64 text-center">
     <div class="text-[11px] font-black uppercase tracking-widest text-amber-400 mb-1.5">PIT STOP IN PROGRESS</div>
     <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-white/10 mb-1">
       <div id="pitProgressBar" class="h-full bg-amber-400 transition-all duration-75" style="width:0%"></div>
@@ -286,6 +286,7 @@
         </div>
         <div class="mt-1.5 flex items-center gap-1.5">
           <span id="drsBadge" class="px-2.5 py-0.5 rounded text-[10px] font-black tracking-wider uppercase bg-slate-800 text-slate-500 border border-white/10">DRS OFF</span>
+          <span id="slipBadge" class="hidden px-2 py-0.5 rounded text-[10px] font-black tracking-wider uppercase bg-sky-500/25 text-sky-300 border border-sky-400/60 shadow-[0_0_10px_rgba(56,189,248,0.45)]">SLIPSTREAM</span>
           <span id="compBadge" class="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-red-600/30 text-red-300 border border-red-500/40">SOFT</span>
         </div>
       </div>
@@ -1959,13 +1960,14 @@
         // Outer architectural concrete cladding (grounded down to sp.elev - 2.5)
         tExtP.push(elx, sp.elev - 2.5, elz, elx, sp.elev + 7.2, elz, erx, sp.elev + 7.2, erz, erx, sp.elev - 2.5, erz);
         tTopP.push(elx + sp.nx * 0.3, sp.elev + 6.95, elz + sp.ny * 0.3, erx - sp.nx * 0.3, sp.elev + 6.95, erz - sp.ny * 0.3);
-        // Dual-side horizontal elongated LED light strips along upper tunnel walls
-        if (i % 3 === 0 && i > tStart && i < tEnd) {
-          const ledL = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.26, 0.82), tunLightMat);
-          ledL.position.set(sp.x - sp.nx * (tunHW - 0.55), sp.elev + 5.05, sp.y - sp.ny * (tunHW - 0.55));
+        // Dual-side small square LED lights spaced with gaps in a straight line along upper walls
+        if (i > tStart && i < tEnd) {
+          const ledGeo = new THREE.BoxGeometry(0.62, 0.42, 0.18);
+          const ledL = new THREE.Mesh(ledGeo, tunLightMat);
+          ledL.position.set(sp.x - sp.nx * (tunHW - 0.14), sp.elev + 4.85, sp.y - sp.ny * (tunHW - 0.14));
           ledL.rotation.y = -sp.angle;
-          const ledR = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.26, 0.82), tunLightMat);
-          ledR.position.set(sp.x + sp.nx * (tunHW - 0.55), sp.elev + 5.05, sp.y + sp.ny * (tunHW - 0.55));
+          const ledR = new THREE.Mesh(ledGeo, tunLightMat);
+          ledR.position.set(sp.x + sp.nx * (tunHW - 0.14), sp.elev + 4.85, sp.y + sp.ny * (tunHW - 0.14));
           ledR.rotation.y = -sp.angle;
           trackGroup.add(ledL, ledR);
         }
@@ -2111,7 +2113,7 @@
           trackGroup.add(pier);
         }
       }
-      const makeCurvedHullGeo = (len, wid, ht, curveTaper = 0.35) => {
+      const makeCurvedHullGeo = (len, wid, ht, curveTaper = 0.35, bowRakeX = 0) => {
         const sh = new THREE.Shape();
         const hl = len * 0.5, hw = wid * 0.5;
         sh.moveTo(-hl * 0.88, -hw * 0.72);
@@ -2120,47 +2122,102 @@
         sh.bezierCurveTo(hl * curveTaper, -hw * 0.98, -hl * 0.4, -hw, -hl * 0.88, -hw * 0.72);
         const g = new THREE.ExtrudeGeometry(sh, { depth: ht, bevelEnabled: true, bevelThickness: 0.45, bevelSize: 0.35, bevelSegments: 3, curveSegments: 16 });
         g.rotateX(-Math.PI / 2);
+        if (bowRakeX !== 0) {
+          const pos = g.attributes.position;
+          for (let k = 0; k < pos.count; k++) {
+            const vx = pos.getX(k), vy = pos.getY(k);
+            if (vx > 0) {
+              const yFrac = Math.max(0, Math.min(1, vy / Math.max(0.1, ht)));
+              const xFrac = Math.min(1, vx / Math.max(0.1, hl));
+              pos.setX(k, vx + bowRakeX * yFrac * xFrac);
+            }
+          }
+          g.computeVertexNormals();
+        }
         return g;
       };
       const yachtNavyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.28, metalness: 0.2 });
       const poolAquaMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
-      for (let yi = 0; yi < 18; yi++) {
-        const isCruise = (yi % 3 === 0);
-        const yx = cx - 135 + (yi % 6) * 76 + (yi % 2) * 18;
-        const yz = cz + 95 + Math.floor(yi / 6) * 74 + (yi % 3) * 14;
-        if (!isClearOfTrack(yx, yz, isCruise ? 52 : 38) || getTerrainY(yx, yz) > 0.95) continue;
+      const sailMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.55, side: THREE.DoubleSide });
+      const makeSailMesh = (w, h) => {
+        const sg = new THREE.BufferGeometry();
+        sg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, -w, 0.35, 0, -w * 0.08, h, 0], 3));
+        sg.computeVertexNormals();
+        return new THREE.Mesh(sg, sailMat);
+      };
+      for (let yi = 0; yi < 22; yi++) {
+        const vesselType = yi % 3; // 0: cruise ship, 1: sailboat yacht, 2: luxury motor yacht
+        const isCruise = (vesselType === 0);
+        const yx = cx - 145 + (yi % 6) * 72 + (yi % 2) * 16;
+        const yz = cz + 92 + Math.floor(yi / 6) * 68 + (yi % 3) * 12;
+        if (!isClearOfTrack(yx, yz, isCruise ? 52 : 34) || getTerrainY(yx, yz) > 0.95) continue;
         const yGrp = new THREE.Group(); yGrp.position.set(yx, 0.9, yz); yGrp.rotation.y = 0.28 + ((yi % 2) ? 0 : Math.PI * 0.48);
-        const yLen = isCruise ? (54 + (yi % 2) * 14) : (26 + (yi % 3) * 6);
-        const yWid = isCruise ? 11.5 : 6.4;
-        const hullH = isCruise ? 4.2 : 2.5;
-        // Streamlined curved hull
-        const hull = new THREE.Mesh(makeCurvedHullGeo(yLen, yWid, hullH, 0.42), isCruise ? yachtHullMat : yachtNavyMat);
-        hull.position.y = 0.1; hull.castShadow = true;
-        // Teak foredeck
-        const tDeck = new THREE.Mesh(makeCurvedHullGeo(yLen * 0.94, yWid * 0.90, 0.25, 0.42), yachtDeckMat);
-        tDeck.position.y = hullH + 0.15;
-        yGrp.add(hull, tDeck);
-        // 3-tier (or 4-tier for cruise ships) curved superstructure decks with continuous panoramic glass bands
-        const tiers = isCruise ? 4 : 3;
-        for (let ti = 0; ti < tiers; ti++) {
-          const frac = 1.0 - ti * 0.16;
-          const dLen = yLen * (0.72 - ti * 0.12);
-          const dWid = yWid * (0.82 - ti * 0.12);
-          const dY = hullH + 0.4 + ti * 2.55;
-          const dOffX = -yLen * 0.06 - ti * (isCruise ? 2.2 : 1.0);
-          const tierBody = new THREE.Mesh(makeCurvedHullGeo(dLen, dWid, 2.35, 0.28), yachtHullMat);
-          tierBody.position.set(dOffX, dY, 0); tierBody.castShadow = true;
-          const tierGlass = new THREE.Mesh(makeCurvedHullGeo(dLen * 0.96, dWid * 1.02, 1.05, 0.28), yachtGlassMat);
-          tierGlass.position.set(dOffX, dY + 0.75, 0);
-          yGrp.add(tierBody, tierGlass);
+
+        if (vesselType === 1) {
+          // Sleek Sailing Yacht with tall mast & twin white sails
+          const yLen = 22 + (yi % 2) * 5, yWid = 4.6, hullH = 1.75;
+          const hull = new THREE.Mesh(makeCurvedHullGeo(yLen, yWid, hullH, 0.36, 2.1), yi % 2 === 0 ? yachtHullMat : yachtNavyMat);
+          hull.position.y = 0.1; hull.castShadow = true;
+          const tDeck = new THREE.Mesh(makeCurvedHullGeo(yLen * 0.94, yWid * 0.88, 0.22, 0.36, 2.0), yachtDeckMat);
+          tDeck.position.y = hullH + 0.12;
+          const cabin = new THREE.Mesh(makeCurvedHullGeo(yLen * 0.42, yWid * 0.68, 1.15, 0.25, -1.6), yachtHullMat);
+          cabin.position.set(-yLen * 0.05, hullH + 0.32, 0);
+          const cabGlass = new THREE.Mesh(makeCurvedHullGeo(yLen * 0.38, yWid * 0.70, 0.48, 0.25, -1.5), yachtGlassMat);
+          cabGlass.position.set(-yLen * 0.04, hullH + 0.68, 0);
+          const mastH = 19.5;
+          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.18, mastH, 8), yachtHullMat);
+          mast.position.set(yLen * 0.05, hullH + 0.3 + mastH * 0.5, 0);
+          const boom = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, yLen * 0.42, 6), yachtHullMat);
+          boom.rotation.z = Math.PI / 2;
+          boom.position.set(yLen * 0.05 - yLen * 0.21, hullH + 1.85, 0);
+          const mainSail = makeSailMesh(yLen * 0.40, mastH - 2.2);
+          mainSail.position.set(yLen * 0.04, hullH + 1.9, 0);
+          const jibSail = makeSailMesh(-yLen * 0.34, mastH - 3.6);
+          jibSail.position.set(yLen * 0.06, hullH + 1.9, 0);
+          yGrp.add(hull, tDeck, cabin, cabGlass, mast, boom, mainSail, jibSail);
+        } else if (vesselType === 2) {
+          // Sleek Sport Motor Yacht (raked bow + sloped express bridge)
+          const yLen = 26 + (yi % 2) * 5, yWid = 5.8, hullH = 2.1;
+          const hull = new THREE.Mesh(makeCurvedHullGeo(yLen, yWid, hullH, 0.40, 2.8), yachtNavyMat);
+          hull.position.y = 0.1; hull.castShadow = true;
+          const tDeck = new THREE.Mesh(makeCurvedHullGeo(yLen * 0.94, yWid * 0.88, 0.22, 0.40, 2.6), yachtDeckMat);
+          tDeck.position.y = hullH + 0.14;
+          const lowerDeck = new THREE.Mesh(makeCurvedHullGeo(yLen * 0.66, yWid * 0.78, 1.85, 0.28, -2.8), yachtHullMat);
+          lowerDeck.position.set(-yLen * 0.08, hullH + 0.34, 0);
+          const lowerGlass = new THREE.Mesh(makeCurvedHullGeo(yLen * 0.62, yWid * 0.80, 0.82, 0.28, -2.6), yachtGlassMat);
+          lowerGlass.position.set(-yLen * 0.07, hullH + 0.92, 0);
+          const flyBridge = new THREE.Mesh(makeCurvedHullGeo(yLen * 0.42, yWid * 0.64, 1.45, 0.25, -2.2), yachtHullMat);
+          flyBridge.position.set(-yLen * 0.14, hullH + 2.22, 0);
+          const radar = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.24, 3.2, 8), yachtHullMat);
+          radar.position.set(-yLen * 0.06, hullH + 5.1, 0);
+          yGrp.add(hull, tDeck, lowerDeck, lowerGlass, flyBridge, radar);
+        } else {
+          // Cruise Ship (flared/sloped bow + 4 raked-front superstructure decks)
+          const yLen = 56 + (yi % 2) * 14, yWid = 11.8, hullH = 4.3;
+          const hull = new THREE.Mesh(makeCurvedHullGeo(yLen, yWid, hullH, 0.42, 4.4), yachtHullMat);
+          hull.position.y = 0.1; hull.castShadow = true;
+          const tDeck = new THREE.Mesh(makeCurvedHullGeo(yLen * 0.94, yWid * 0.90, 0.25, 0.42, 4.2), yachtDeckMat);
+          tDeck.position.y = hullH + 0.15;
+          yGrp.add(hull, tDeck);
+          const tiers = 4;
+          for (let ti = 0; ti < tiers; ti++) {
+            const dLen = yLen * (0.72 - ti * 0.11);
+            const dWid = yWid * (0.84 - ti * 0.11);
+            const dY = hullH + 0.4 + ti * 2.55;
+            const dOffX = -yLen * 0.06 - ti * 2.4;
+            const tierBody = new THREE.Mesh(makeCurvedHullGeo(dLen, dWid, 2.35, 0.28, -3.4), yachtHullMat);
+            tierBody.position.set(dOffX, dY, 0); tierBody.castShadow = true;
+            const tierGlass = new THREE.Mesh(makeCurvedHullGeo(dLen * 0.96, dWid * 1.02, 1.05, 0.28, -3.2), yachtGlassMat);
+            tierGlass.position.set(dOffX, dY + 0.75, 0);
+            yGrp.add(tierBody, tierGlass);
+          }
+          const topY = hullH + 0.4 + tiers * 2.55;
+          const pool = new THREE.Mesh(new THREE.BoxGeometry(yLen * 0.16, 0.2, yWid * 0.34), poolAquaMat);
+          pool.position.set(-yLen * 0.18, topY + 0.1, 0);
+          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.38, 6.8, 8), yachtHullMat);
+          mast.position.set(yLen * 0.02, topY + 3.4, 0);
+          yGrp.add(pool, mast);
         }
-        // Top sun deck pool + radar mast
-        const topY = hullH + 0.4 + tiers * 2.55;
-        const pool = new THREE.Mesh(new THREE.BoxGeometry(yLen * 0.16, 0.2, yWid * 0.34), poolAquaMat);
-        pool.position.set(-yLen * 0.18, topY + 0.1, 0);
-        const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.38, isCruise ? 6.5 : 4.0, 8), yachtHullMat);
-        mast.position.set(yLen * 0.04, topY + (isCruise ? 3.2 : 2.0), 0);
-        yGrp.add(pool, mast);
         trackGroup.add(yGrp);
       }
     } else if (circuit.id === 'spa') {
@@ -3383,10 +3440,23 @@
 
     const fwdX = Math.cos(car.angle), fwdY = Math.sin(car.angle), rightX = -fwdY, rightY = fwdX;
     let vFwd = car.vx * fwdX + car.vy * fwdY, vLat = car.vx * rightX + car.vy * rightY;
-    let inSlipstream = false;
-    if (vFwd > 65) {
-      for (const o of state.cars) if (o !== car && o.totalProgress > car.totalProgress && Math.hypot(o.x - car.x, o.y - car.y) < 55) { inSlipstream = true; break; }
+    let slipStrength = 0;
+    if (vFwd > 36 && !car.crashed && !car.inPit && !state.scActive) {
+      for (const o of state.cars) {
+        if (o === car || o.crashed || o.inPit) continue;
+        const dx = o.x - car.x, dy = o.y - car.y;
+        const fwdDist = dx * fwdX + dy * fwdY;
+        const latDist = Math.abs(dx * rightX + dy * rightY);
+        const coneW = 3.8 + fwdDist * 0.035;
+        if (fwdDist > 4.5 && fwdDist < 82 && latDist < coneW) {
+          const distFactor = 1.0 - Math.max(0, (fwdDist - 8) / 74);
+          const alignFactor = 1.0 - Math.min(1.0, latDist / coneW);
+          const s = Math.max(0, Math.min(1.0, distFactor * (0.55 + 0.45 * alignFactor)));
+          if (s > slipStrength) slipStrength = s;
+        }
+      }
     }
+    car.slipstream = slipStrength;
 
     const ersBoost = car.ersDeploying ? (effectiveMode === 3 ? 1.28 : (effectiveMode === 2 ? 1.14 : 1.06)) : 1.0;
     const tractionMult = Math.min(1.18, 0.52 + 0.48 * gripNorm);
@@ -3400,12 +3470,13 @@
     const compAccelMult = (car.compound === 'SOFT' && wWet < 0.25) ? 1.12 : (car.compound === 'HARD' ? 0.95 : 1.0);
     const overboostMult = wantOverboost ? 2.25 : 1.0;
     const dmgPaceMult = (!car.isPlayer && car.damage > 0) ? Math.max(0.70, 1.0 - car.damage * 0.0028) : 1.0;
-    const accelForce = 22.6 * throttle * ersBoost * tractionMult * compAccelMult * highSpdFactor * ultraHighDamp * overboostMult * dmgPaceMult * (car.isPlayer ? 1.0 : car.skill);
+    const slipAccelMult = (vFwd > 42 && slipStrength > 0) ? (1.0 + slipStrength * 0.065) : 1.0;
+    const accelForce = 22.6 * throttle * ersBoost * tractionMult * compAccelMult * highSpdFactor * ultraHighDamp * overboostMult * dmgPaceMult * slipAccelMult * (car.isPlayer ? 1.0 : car.skill);
     const brakeForce = 50.0 * brake * brakeGripMult;
     const spA = getSplinePoint(state.spline, (car.trackT + 0.008) % 1), spB = getSplinePoint(state.spline, (car.trackT - 0.004 + 1) % 1);
     let trackBend = Math.abs(spA.angle - spB.angle); if (trackBend > Math.PI) trackBend = Math.PI * 2 - trackBend;
     car.activeAero = (vKmhNow >= 200 && brake < 0.05 && trackBend < 0.22) || car.drsActive;
-    const dragCoeff = (car.drsActive ? 0.00105 : (car.activeAero ? 0.00126 : 0.00156)) * (inSlipstream ? 0.88 : 1.0) * (car.offTrack ? 1.25 : 1.0) * (wantOverboost ? 0.55 : 1.0);
+    const dragCoeff = (car.drsActive ? 0.00105 : (car.activeAero ? 0.00126 : 0.00156)) * (1.0 - slipStrength * 0.28) * (car.offTrack ? 1.25 : 1.0) * (wantOverboost ? 0.55 : 1.0);
     const rollingDrag = car.offTrack ? 0.38 : 0.055;
 
     vFwd += (accelForce - brakeForce - dragCoeff * vFwd * Math.abs(vFwd) - rollingDrag * vFwd) * dt;
@@ -4499,6 +4570,15 @@
     else if (p.activeAero) { drsEl.textContent = 'AERO OPEN'; drsEl.className = 'px-2.5 py-0.5 rounded text-[10px] font-black tracking-wider uppercase bg-cyan-500/30 text-cyan-200 border border-cyan-400'; }
     else { drsEl.textContent = 'DRS OFF'; drsEl.className = 'px-2.5 py-0.5 rounded text-[10px] font-black tracking-wider uppercase bg-slate-800 text-slate-500 border border-white/10'; }
 
+    const slipEl = document.getElementById('slipBadge');
+    if (slipEl) {
+      if ((p.slipstream || 0) > 0.12) {
+        slipEl.classList.remove('hidden');
+        slipEl.textContent = p.slipstream > 0.65 ? 'SLIPSTREAM ++' : 'SLIPSTREAM';
+      } else {
+        slipEl.classList.add('hidden');
+      }
+    }
     const compEl = document.getElementById('compBadge'); compEl.textContent = comp.name; compEl.className = `px-2 py-0.5 rounded text-[10px] font-black uppercase border ${comp.badgeBg}`;
 
     ['FL', 'FR', 'RL', 'RR'].forEach((lbl, idx) => {
