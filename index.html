@@ -2957,7 +2957,7 @@
     phase: 'menu', circuit: CIRCUITS.suzuka, spline: null, cars: [], player: null,
     camModeIdx: 0, camPos: new THREE.Vector3(), camLook: new THREE.Vector3(),
     countdownTimer: 0, lightsLit: 0, raceTime: 0, rafId: null, lastTs: 0,
-    bannerTimer: 0, flag: 'GREEN', flagTimer: 0, scActive: false, scTimer: 0, scCar: null, spectating: false, spectateIdx: 0, weatherPhase: 'DRY', nextWeatherPhase: 'RAIN', rainIntensity: 0, trackWetness: 0, weatherTimer: 120
+    bannerTimer: 0, flag: 'GREEN', flagTimer: 0, scActive: false, scTimer: 0, scCooldown: 0, scCar: null, spectating: false, spectateIdx: 0, weatherPhase: 'DRY', nextWeatherPhase: 'RAIN', rainIntensity: 0, trackWetness: 0, weatherTimer: 120
   };
 
   const rpmLedsEl = document.getElementById('rpmLeds');
@@ -3005,7 +3005,7 @@
   async function startSession() {
     Object.keys(keys).forEach(k => keys[k] = false); touch.left = false; touch.right = false; touch.steerAnalog = 0; touch.gas = false; touch.gasErs = false; touch.gasOverboost = false; touch.brake = false; touch.drs = false; touch.ovt = false;
     try { await Promise.all([loadEmbeddedMcLarenModel(), loadEmbeddedSafetyCar()]); } catch (e) {}
-    state.flag = 'GREEN'; state.flagTimer = 0; state.scActive = false; state.scTimer = 0; state.scCar = null; state.spectating = false;
+    state.flag = 'GREEN'; state.flagTimer = 0; state.scActive = false; state.scTimer = 0; state.scCooldown = 0; state.scCar = null; state.spectating = false;
     document.getElementById('spectateBar').classList.add('hidden');
     document.getElementById('victoryBar').classList.add('hidden');
     document.getElementById('podiumModal').classList.add('hidden');
@@ -3569,7 +3569,7 @@
     car.steerAngle += ((steerInput * maxSteer + impactJitter + puncturePull) - car.steerAngle) * (1 - Math.exp(-9.5 * dt));
 
     const isMonPhys = state.circuit && state.circuit.id === 'monaco';
-    const aiCornerGripBonus = !car.isPlayer ? Math.max(1.0, Math.min(isMonPhys ? 1.42 : 1.32, (car.cornerSkill || 1.0) * (isMonPhys ? 1.02 : 0.94))) : 1.0;
+    const aiCornerGripBonus = !car.isPlayer ? Math.max(1.04, Math.min(isMonPhys ? 1.50 : 1.42, (car.cornerSkill || 1.0) * (isMonPhys ? 1.08 : 1.02))) : 1.0;
     const turnGripMult = Math.min(1.26, 0.48 + 0.55 * gripNorm) * aiCornerGripBonus;
     let turnRate = car.steerAngle * Math.min(1, Math.abs(vFwd) / 10) * (vFwd >= 0 ? 1 : -1) * (car.drsActive ? 0.88 : 1.0) * turnGripMult;
     const isWetRoad = wWet > 0.20 || effRain > 0.25;
@@ -3641,12 +3641,14 @@
         car.angle += angDiff * Math.min(0.22, 7 * dt);
         if (car.isPlayer && Math.abs(vn) > 1.8 && (state.raceTime - (car.lastHitSfx || 0)) > 0.18) { car.lastHitSfx = state.raceTime; sound.vibrateImpact(Math.min(1.3, Math.max(0.35, Math.abs(vn) / 14))); }
         if (car.isPlayer && !wantOverboost && (config.crashMode === 'wall' || config.crashMode === 'full') && Math.abs(vn) > 22) triggerPlayerCrash('BARRIER IMPACT');
-        else if (!car.isPlayer && !car.crashed && Math.abs(vn) > (isMonPhys ? 18 : 12)) {
-          car.damage = Math.min(100, (car.damage || 0) + Math.min(isMonPhys ? 25 : 50, (Math.abs(vn) - (isMonPhys ? 15 : 10)) * (isMonPhys ? 0.8 : 1.4)));
-          if (car.damage >= 100 || Math.abs(vn) > (isMonPhys ? 36 : 26)) {
+        else if (!car.isPlayer && !car.crashed && Math.abs(vn) > (isMonPhys ? 27 : 22) && (state.raceTime - (car.lastWallDmgAt || -9)) > 0.45) {
+          car.lastWallDmgAt = state.raceTime;
+          car.damage = Math.min(100, (car.damage || 0) + Math.min(isMonPhys ? 12 : 18, (Math.abs(vn) - (isMonPhys ? 25 : 20)) * (isMonPhys ? 0.45 : 0.65)));
+          if (car.damage >= 100 || Math.abs(vn) > (isMonPhys ? 50 : 44)) {
             car.crashed = true; car.crashedAt = state.raceTime; car.vx = 0; car.vy = 0; car.speed = 0; attachCarFire(car);
-            spawnSafetyCar();
-            showBanner(`💥 ${car.code} BARRIER CRASH — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
+            if (spawnSafetyCar()) {
+              showBanner(`💥 ${car.code} BARRIER CRASH — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
+            }
           }
         }
       }
@@ -3793,8 +3795,19 @@
       : (aiWet < 0.08 ? 1.0 : Math.max(0.50, 1.0 - aiWet * 0.75))));
     const aiGripFactor = Math.max(0.65, Math.min(1.16, aiComp.grip * aiWetMult));
     const rhythm = 1.0 + 0.025 * Math.sin(state.raceTime * 0.18 + (car.paceSeed || 0));
-    const cMult = (isMonaco ? Math.min(1.20, car.cornerSkill || 1.0) : (car.cornerSkill || 1.0)) * rhythm * (0.55 + 0.45 * aiGripFactor);
-    let baseTarget = cornerAngle > 0.65 ? (isMonaco ? 19.5 : 27) * cMult : (cornerAngle > 0.42 ? (isMonaco ? 28.5 : 49) * cMult : (cornerAngle > 0.20 ? (isMonaco ? 51 : 80) * cMult : (isMonaco ? 90 : 108) * (0.98 + (car.skill - 0.9) * 0.55) * rhythm));
+    const aiWetSafe = (aiWet > 0.15 && (car.compound === 'SOFT' || car.compound === 'MEDIUM' || car.compound === 'HARD')) ? Math.max(0.66, 1.0 - aiWet * 0.42) : 1.0;
+    const cMult = (isMonaco ? Math.min(1.30, car.cornerSkill || 1.0) : (car.cornerSkill || 1.0)) * rhythm * (0.55 + 0.45 * aiGripFactor) * aiWetSafe;
+    let baseTarget = cornerAngle > 0.65 ? (isMonaco ? 22.5 : 31.5) * cMult : (cornerAngle > 0.42 ? (isMonaco ? 33.0 : 55.0) * cMult : (cornerAngle > 0.20 ? (isMonaco ? 57.5 : 87.0) * cMult : (isMonaco ? 92 : 109) * (0.98 + (car.skill - 0.9) * 0.55) * rhythm));
+    // Gentle AI-to-AI rear-end avoidance so packs don't pile up on straights/braking zones
+    const aiFwdX = Math.cos(car.angle), aiFwdY = Math.sin(car.angle), aiRightX = -aiFwdY, aiRightY = aiFwdX;
+    for (const o of state.cars) {
+      if (o === car || o.crashed || o.inPit) continue;
+      const dx = o.x - car.x, dy = o.y - car.y;
+      const fd = dx * aiFwdX + dy * aiFwdY, ld = Math.abs(dx * aiRightX + dy * aiRightY);
+      if (fd > 3.5 && fd < 13.5 && ld < 2.2 && car.speed > o.speed + 4.5) {
+        baseTarget = Math.min(baseTarget, Math.max(10, o.speed - 1.5));
+      }
+    }
     if (state.scActive) {
       const scSp = (state.scCar && state.scCar.speed) ? state.scCar.speed : 34.0;
       let aiScGap = state.scCar ? (state.scCar.trackT - car.trackT) : 0.05;
@@ -3832,29 +3845,31 @@
           a.impactTimer = 0.35; b.impactTimer = 0.35;
           const relSpd = Math.hypot(b.vx - a.vx, b.vy - a.vy);
           if ((a.isPlayer || b.isPlayer) && (state.raceTime - (state.lastCarHitSfx || 0)) > 0.18) { state.lastCarHitSfx = state.raceTime; sound.vibrateImpact(Math.min(1.4, Math.max(0.8, relSpd / 25))); }
-          if (relSpd > 14) {
-            const dmgAmt = Math.min(45, (relSpd - 12) * 1.15);
+          if (relSpd > 24) {
+            const dmgAmt = Math.min(18, (relSpd - 22) * 0.55);
             for (const c of [a, b]) {
-              if (!c.isPlayer && !c.crashed) {
+              if (!c.isPlayer && !c.crashed && (state.raceTime - (c.lastCarDmgAt || -9)) > 0.5) {
+                c.lastCarDmgAt = state.raceTime;
                 c.damage = Math.min(100, (c.damage || 0) + dmgAmt);
                 if (c.damage >= 100) {
                   c.crashed = true; c.crashedAt = state.raceTime; c.vx = 0; c.vy = 0; c.speed = 0; attachCarFire(c);
-                  spawnSafetyCar();
-                  showBanner(`💥 ${c.code} DAMAGE DNF — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
+                  if (spawnSafetyCar()) {
+                    showBanner(`💥 ${c.code} DAMAGE DNF — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
+                  }
                 }
               }
             }
           }
-          if (relSpd >= 55.56) {
-            spawnSafetyCar();
+          if (relSpd >= 66.0) {
+            const scOut = spawnSafetyCar();
             if (a.isPlayer || b.isPlayer) {
-              if (config.crashMode === 'full' && !touch.gasOverboost) triggerPlayerCrash('MAJOR COLLISION 200+ KM/H');
-              else showBanner('💥 MAJOR COLLISION 200+ KM/H — SAFETY CAR!', 'text-red-400 border-red-500 animate-pulse-fast');
+              if (config.crashMode === 'full' && !touch.gasOverboost) triggerPlayerCrash('MAJOR COLLISION 240+ KM/H');
+              else if (scOut) showBanner('💥 MAJOR COLLISION — SAFETY CAR!', 'text-red-400 border-red-500 animate-pulse-fast');
             } else {
               const victim = a.speed < b.speed ? a : b;
               if (!victim.crashed) {
                 victim.crashed = true; victim.crashedAt = state.raceTime; victim.vx = 0; victim.vy = 0; victim.speed = 0; attachCarFire(victim);
-                showBanner(`💥 ${victim.code} CRASHED — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
+                if (scOut) showBanner(`💥 ${victim.code} CRASHED — SAFETY CAR!`, 'text-amber-300 border-amber-400 animate-pulse-fast');
               }
             }
           } else if ((a.isPlayer || b.isPlayer) && config.crashMode === 'full' && !touch.gasOverboost && relSpd > 34) {
@@ -4186,7 +4201,7 @@
   }
 
   function spawnSafetyCar() {
-    if (state.scActive || !state.spline) return;
+    if (state.scActive || !state.spline || state.raceTime < 12 || (state.scCooldown || 0) > 0) return false;
     if (!state.scCar) buildSafetyCarEntity();
     const sc = state.scCar;
     if (!sc) return;
@@ -4201,7 +4216,9 @@
     state.scActive = true; state.scTimer = 18.0; state.flag = 'SC';
     state.yellowOrder = [...state.cars].filter(c => !c.crashed).sort((a, b) => b.totalProgress - a.totalProgress).map(c => c.id);
     for (const c of state.cars) { c.wasBehindSc = false; c.scOvertakeCooldown = 0; }
+    state.scCooldown = 60.0;
     showBanner('🟠 SAFETY CAR DEPLOYED — NO OVERTAKING', 'text-amber-300 border-amber-400/70 animate-pulse-fast');
+    return true;
   }
 
   function updateSafetyCarAndFlags(dt) {
@@ -4268,6 +4285,7 @@
         sc.headLedMat.color.setHex(0x475569);
       }
     }
+    if (state.scCooldown > 0 && !state.scActive) state.scCooldown = Math.max(0, state.scCooldown - dt);
     if (!state.scActive) {
       if (state.yellowCooldown > 0) state.yellowCooldown = Math.max(0, state.yellowCooldown - dt);
       if (state.flagTimer > 0) {
